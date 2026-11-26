@@ -1,6 +1,6 @@
 # Kanji en français
 
-Quiz de kanji : on écrit le sens en français. Révisions espacées, série à retravailler, recherche par sens, lecture ou kanji collé, export et import de la progression. L'application fonctionne hors connexion une fois ajoutée à l'écran d'accueil de l'iPhone.
+Quiz de kanji : on écrit le sens en français. Catégorie « Composants » (radicaux et leurs formes selon la position), fiches avec radical, élément sonore et « on le retrouve dans », révisions espacées, série à retravailler, recherche par sens, lecture ou kanji collé, export et import de la progression. L'application fonctionne hors connexion une fois ajoutée à l'écran d'accueil de l'iPhone.
 
 ## Mise en ligne gratuite avec GitHub Pages
 
@@ -25,3 +25,20 @@ L'application installée a son propre stockage, séparé de Safari et du site su
 3. Pousse les modifications sur GitHub.
 
 Sur l'iPhone, la nouvelle version s'affiche au deuxième lancement avec du réseau : le premier lancement télécharge la mise à jour, le second l'affiche.
+
+## Régénérer les données de radicaux et composants
+
+Les composants et les informations ajoutées aux fiches sont produits par `tools/build_data.py`, qui les injecte dans `index.html` entre les marqueurs `// <données générées>`.
+
+```bash
+python tools/build_data.py <kanjium>/data/source_files <jisho-data>/data/kanjidic2.xml
+```
+
+Les sens, explications et histoires des composants et des kanji de 1re année sont écrits à la main, dans le script et dans `index.html`.
+
+## Sources et licence des données
+
+- [kanjium](https://github.com/mvf/kanjium) : radicaux, formes selon la position, éléments sonores, décomposition des kanji. Licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project), de l'Electronic Dictionary Research and Development Group (EDRDG) : liste des kanji usuels et sens en français des exemples (traductions d'Alain Thierion). Licence [CC BY-SA 4.0](https://www.edrdg.org/edrdg/licence.html), copie utilisée : [jisho-data](https://github.com/Kimtaro/jisho-data).
+
+Les données générées dans `index.html` sont donc diffusées sous la même licence CC BY-SA 4.0.
