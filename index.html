@@ -57,6 +57,12 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .card{border-bottom-width:5px}
 .card.m{border-bottom-color:var(--ok)}.card.o{border-bottom-color:var(--warn)}.card.w{border-bottom-color:var(--red)}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.search{position:relative;margin:0 0 18px}
+.search input{width:100%;font:inherit;font-size:18px;min-height:52px;padding:10px 44px 10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.search button{position:absolute;right:4px;top:4px;min-height:44px;border:0;color:var(--mute)}
+.card .g{display:block;font-size:12px;color:var(--mute)}
+.notyet{border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.notyet b{font:400 32px "Klee One",serif;margin-right:8px;vertical-align:middle}
 .opts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0}
 .opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 .opts input{width:20px;height:20px;accent-color:var(--red)}
@@ -168,8 +174,15 @@ button:disabled{opacity:.35;cursor:not-allowed}
 
 <section id="vCards" hidden>
 	<p class="lead">Toutes les fiches du niveau choisi. Clique sur un kanji pour voir sa composition, ses lectures et son histoire.</p>
+	<div class="search">
+		<input id="search" type="search" placeholder="Chercher : sens, lecture (kana ou romaji) ou kanji collé" aria-label="Chercher un kanji" autocomplete="off" autocapitalize="off" spellcheck="false">
+		<button id="clearSearch" aria-label="Effacer la recherche" hidden>✕</button>
+	</div>
+	<div id="browse">
 	<div class="grades" id="grades2"></div>
 	<div class="filters" id="filters"><button data-f="all" aria-pressed="true">Tous</button><button data-f="due" aria-pressed="false">À réviser aujourd'hui</button><button data-f="hard" aria-pressed="false">À retravailler</button><button data-f="sort" aria-pressed="false">Les plus difficiles d'abord</button></div>
+	</div>
+	<div id="notyet"></div>
 	<div class="cards" id="cards"></div>
 	<div class="fiche" id="detail" hidden></div>
 </section>
@@ -713,27 +726,139 @@ function endRun()
 	$("again").focus();
 }
 
-// Construit la grille des fiches du niveau
+const KANA = {a:"あ",i:"い",u:"う",e:"え",o:"お",ka:"か",ki:"き",ku:"く",ke:"け",ko:"こ",sa:"さ",shi:"し",su:"す",se:"せ",so:"そ",ta:"た",chi:"ち",tsu:"つ",te:"て",to:"と",na:"な",ni:"に",nu:"ぬ",ne:"ね",no:"の",ha:"は",hi:"ひ",fu:"ふ",he:"へ",ho:"ほ",ma:"ま",mi:"み",mu:"む",me:"め",mo:"も",ya:"や",yu:"ゆ",yo:"よ",ra:"ら",ri:"り",ru:"る",re:"れ",ro:"ろ",wa:"わ",wo:"を",n:"ん",ga:"が",gi:"ぎ",gu:"ぐ",ge:"げ",go:"ご",za:"ざ",ji:"じ",zu:"ず",ze:"ぜ",zo:"ぞ",da:"だ",di:"ぢ",du:"づ",de:"で",do:"ど",ba:"ば",bi:"び",bu:"ぶ",be:"べ",bo:"ぼ",pa:"ぱ",pi:"ぴ",pu:"ぷ",pe:"ぺ",po:"ぽ"};
+const ROMA = Object.fromEntries(Object.entries(KANA).map(([r, k]) => [k, r]));
+const SMALL = {"ゃ": "a", "ゅ": "u", "ょ": "o"};
+const ALL = Object.keys(DATA).flatMap(g => DATA[g].map(row => Object.assign(toCard(row), {g: +g})));
+
+// Convertit des kana (hiragana ou katakana) en romaji Hepburn
+function toRomaji(text)
+{
+	const hira = text.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+	let out = "";
+	for (let i = 0; i < hira.length; i++)
+	{
+		const c = hira[i], next = hira[i + 1];
+		if (c === "っ")
+		{
+			const r = ROMA[next] || "";
+			out += r.startsWith("ch") ? "t" : r.charAt(0);
+			continue;
+		}
+		if (c === "ー")
+		{
+			out += out.slice(-1);
+			continue;
+		}
+		let r = ROMA[c];
+		if (r === undefined)
+		{
+			out += c;
+			continue;
+		}
+		if (SMALL[next])
+		{
+			r = /^(shi|chi|ji)$/.test(r) ? r.slice(0, -1) + SMALL[next] : r.slice(0, -1) + "y" + SMALL[next];
+			i++;
+		}
+		out += r;
+	}
+	return out;
+}
+
+// Simplifie un romaji pour comparer sans se soucier des voyelles longues ni des variantes d'écriture
+function normRomaji(text)
+{
+	let t = toRomaji(text.toLowerCase()).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+	t = t.replace(/jy/g, "j").replace(/sy/g, "sh").replace(/ty/g, "ch").replace(/si/g, "shi").replace(/ti/g, "chi").replace(/tu/g, "tsu").replace(/hu/g, "fu");
+	return t.replace(/ou|oo/g, "o").replace(/uu/g, "u").replace(/nn/g, "n").replace(/shhi/g, "shi").replace(/chhi/g, "chi").replace(/tssu/g, "tsu");
+}
+
+// Renvoie les lectures d'un kanji en romaji simplifié : forme complète et radical sans okurigana
+function readingKeys(card)
+{
+	const keys = [];
+	(card.on + "・" + card.kun).split("・").forEach(r =>
+	{
+		if (!r.trim() || r.includes("—"))
+			return;
+		const clean = r.replace(/\s*\(rare\)/, "");
+		keys.push(normRomaji(clean.replace(/[()]/g, "")));
+		keys.push(normRomaji(clean.replace(/\(.*\)/, "")));
+	});
+	return keys.filter(Boolean);
+}
+
+// Cherche dans tous les niveaux : kanji collés, sens en français ou lecture
+function searchCards(query)
+{
+	const chars = [...query].filter(c => /[\u4e00-\u9fff]/.test(c));
+	if (chars.length)
+	{
+		const found = [...new Set(chars)].map(c => ALL.find(x => x.k === c) || c);
+		return {list: found.filter(x => typeof x === "object"), missing: found.filter(x => typeof x === "string")};
+	}
+	const q = norm(query), r = normRomaji(query);
+	const scored = [];
+	ALL.forEach(c =>
+	{
+		const meanings = c.m.map(norm);
+		let score = 0;
+		if (q && meanings.includes(q))
+			score = 3;
+		else if (q.length >= 2 && meanings.some(m => m.startsWith(q) || m.split(" ").some(w => w.startsWith(q))))
+			score = 2;
+		else if (r && readingKeys(c).some(k => k === r || (r.length >= 3 && k.startsWith(r))))
+			score = 1;
+		if (score)
+			scored.push({c, score});
+	});
+	return {list: scored.sort((a, b) => b.score - a.score || a.c.g - b.c.g).map(x => x.c), missing: []};
+}
+
+// Ouvre la fiche détaillée d'un kanji sous la grille
+function openDetail(k, button)
+{
+	const card = ALL.find(x => x.k === k);
+	$("cards").querySelectorAll(".card").forEach(x => x.classList.toggle("sel", x === button));
+	$("detail").innerHTML = `<div class="kl" style="font-size:64px;margin-bottom:8px">${esc(card.k)}</div><p class="small" style="margin:0 0 8px">${card.g === 1 ? "1re" : card.g + "e"} année</p>` + ficheHTML(card);
+	$("detail").hidden = false;
+	$("detail").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+// Construit la grille des fiches : résultats de recherche, ou niveau courant avec ses filtres
 function renderCards()
 {
-	renderGrades("grades2", renderCards);
-	$("filters").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
-	let list = cards().map((c, i) => ({c, i}));
-	if (filter === "due")
-		list = list.filter(x => isDue(x.c.k));
-	if (filter === "hard")
-		list = list.filter(x => stats[x.c.k] && stats[x.c.k].frag > 0);
-	if (filter === "sort")
-		list.sort((a, b) => ((stats[b.c.k] || {}).frag || 0) - ((stats[a.c.k] || {}).frag || 0) || ((stats[b.c.k] || {}).err || 0) - ((stats[a.c.k] || {}).err || 0));
-	$("cards").innerHTML = list.length ? list.map(x => `<button class="card ${level(x.c.k)}" data-i="${x.i}"><b>${x.c.k}</b><small>${esc(x.c.m[0])}</small></button>`).join("") : `<p class="small">Aucun kanji dans cette catégorie pour ce niveau.</p>`;
-	$("cards").querySelectorAll(".card").forEach(b => b.onclick = () =>
+	const query = $("search").value.trim();
+	$("browse").hidden = !!query;
+	$("clearSearch").hidden = !query;
+	$("notyet").innerHTML = "";
+	let list;
+	if (query)
 	{
-		$("cards").querySelectorAll(".card").forEach(x => x.classList.toggle("sel", x === b));
-		$("detail").innerHTML = `<div class="kl" style="font-size:64px;margin-bottom:8px">${b.querySelector("b").textContent}</div>` + ficheHTML(cards()[+b.dataset.i]);
-		$("detail").hidden = false;
-		$("detail").scrollIntoView({behavior: "smooth", block: "nearest"});
-	});
+		const res = searchCards(query);
+		list = res.list;
+		if (res.missing.length)
+			$("notyet").innerHTML = `<div class="notyet">${res.missing.map(c => `<b>${esc(c)}</b>`).join("")} <span class="small">Pas encore dans le site : seuls les kanji de 1re année ont une fiche pour l'instant.</span></div>`;
+	}
+	else
+	{
+		renderGrades("grades2", renderCards);
+		$("filters").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
+		list = ALL.filter(c => c.g === grade);
+		if (filter === "due")
+			list = list.filter(c => isDue(c.k));
+		if (filter === "hard")
+			list = list.filter(c => stats[c.k] && stats[c.k].frag > 0);
+		if (filter === "sort")
+			list.sort((a, b) => ((stats[b.k] || {}).frag || 0) - ((stats[a.k] || {}).frag || 0) || ((stats[b.k] || {}).err || 0) - ((stats[a.k] || {}).err || 0));
+	}
+	const empty = query ? `<p class="small">Aucun kanji trouvé. Essaie un synonyme ou une autre lecture.</p>` : `<p class="small">Aucun kanji dans cette catégorie pour ce niveau.</p>`;
+	$("cards").innerHTML = list.length ? list.map(c => `<button class="card ${level(c.k)}" data-k="${esc(c.k)}"><b>${esc(c.k)}</b><small>${esc(c.m[0])}</small>${query ? `<span class="g">${c.g === 1 ? "1re" : c.g + "e"} année</span>` : ""}</button>`).join("") : (query && $("notyet").innerHTML ? "" : empty);
+	$("cards").querySelectorAll(".card").forEach(b => b.onclick = () => openDetail(b.dataset.k, b));
 	$("detail").hidden = true;
+	if (query && list.length === 1)
+		openDetail(list[0].k, $("cards").querySelector(".card"));
 }
 
 $("form").onsubmit = e => { e.preventDefault(); validate(false); };
@@ -752,6 +877,8 @@ $("importBtn").onclick = doImport;
 $("navQuiz").onclick = () => { show("vSetup"); renderSetup(); };
 $("navCards").onclick = () => { show("vCards"); renderCards(); };
 $("filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; renderCards(); });
+$("search").oninput = renderCards;
+$("clearSearch").onclick = () => { $("search").value = ""; renderCards(); $("search").focus(); };
 document.addEventListener("keydown", e =>
 {
 	if (e.key === "Enter" && answered && !$("vQuiz").hidden && document.activeElement !== $("next") && document.activeElement !== $("override"))

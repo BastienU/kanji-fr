@@ -1,6 +1,6 @@
 // Service worker : garde l'application en cache pour qu'elle fonctionne sans connexion.
 // Pense à changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement du cache.
-const VERSION = "kanji-fr-v1";
+const VERSION = "kanji-fr-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 // Installation : met en cache les fichiers de l'application

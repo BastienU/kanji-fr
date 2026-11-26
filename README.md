@@ -1,6 +1,6 @@
 # Kanji en français
 
-Quiz de kanji : on écrit le sens en français. Révisions espacées, série à retravailler, export et import de la progression. L'application fonctionne hors connexion une fois ajoutée à l'écran d'accueil de l'iPhone.
+Quiz de kanji : on écrit le sens en français. Révisions espacées, série à retravailler, recherche par sens, lecture ou kanji collé, export et import de la progression. L'application fonctionne hors connexion une fois ajoutée à l'écran d'accueil de l'iPhone.
 
 ## Mise en ligne gratuite avec GitHub Pages
 
