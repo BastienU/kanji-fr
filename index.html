@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji en français</title>
+<meta name="theme-color" content="#c8342a">
+<meta name="apple-mobile-web-app-title" content="Kanji FR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, studieux, encourageant — un cahier d'écolier japonais.
+   IDEA: le cahier d'exercices de kanji (練習帳) avec ses cases quadrillées et la correction à l'encre rouge.
+   PICTURE: une grande case d'écriture avec croix de guidage en pointillés, le kanji tracé dedans.
+   COLOUR and TYPE: papier blanc, encre sumi, rouge vermillon des corrections ; Klee One (écriture manuscrite) + Zen Kaku Gothic New.
+   LAYOUT: une colonne centrée ; réglages en lignes de groupes, quiz plein cadre, fiche dépliée sous la case. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--paper:light-dark(#fbfaf7,#1b1b1a);--ink:light-dark(#1b1b1b,#ecebe7);--mute:light-dark(#6b6862,#a19e97);--line:light-dark(#e9d3cf,#4a2c28);--red:light-dark(#c8342a,#ff6a5c);--ok:light-dark(#2f6f4f,#6fc79b);--soft:light-dark(#f6ece9,#2a1c1a);--warn:light-dark(#d98a00,#f0b13c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:24px}
+h1{font:600 clamp(30px,5vw,44px)/1.05 "Klee One",serif;margin:0;text-wrap:balance}
+h1 span{color:var(--red)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:8px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.ghost{border-color:transparent;color:var(--mute)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.lead{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.grades{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.grades button{min-width:44px;padding:8px 12px}
+.groups{display:grid;gap:10px}
+.group{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;user-select:none}
+.group.on{border-color:var(--red);background:var(--soft)}
+.box{width:24px;height:24px;border:2px solid var(--red);border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:700}
+.group.on .box{background:var(--red)}
+.kl{display:flex;flex-wrap:wrap;gap:4px 10px;font:400 26px/1.2 "Klee One",serif}
+.kl i{font-style:normal;position:relative}
+.kl i[class]::after{content:"";position:absolute;left:50%;bottom:-3px;width:6px;height:6px;margin-left:-3px;border-radius:50%}
+.kl i.m::after,.lg .m{background:var(--ok)}
+.kl i.o::after,.lg .o{background:var(--warn)}
+.kl i.w::after,.lg .w{background:var(--red)}
+.lg{display:inline-flex;flex-wrap:wrap;gap:4px 14px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.hard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;padding:16px 18px;border-radius:12px;background:var(--soft);margin:0 0 22px}
+.hard h2{font:600 22px/1.2 "Klee One",serif;margin:0 0 4px}
+.hard .kl{font-size:22px}
+.hard p{margin:0}
+#due{background:var(--paper);border:1.5px solid var(--line)}
+.frag{letter-spacing:2px;color:var(--red)}
+.card{border-bottom-width:5px}
+.card.m{border-bottom-color:var(--ok)}.card.o{border-bottom-color:var(--warn)}.card.w{border-bottom-color:var(--red)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 18px}
+.prog div{height:100%;background:var(--red);transition:width .25s}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.stage{display:grid;justify-items:center;gap:18px;margin-top:8px}
+.cell{width:min(72vw,300px);aspect-ratio:1;border:2.5px solid var(--red);background:var(--paper);position:relative;display:grid;place-items:center;transition:border-color .2s,background .2s}
+.cell::before,.cell::after{content:"";position:absolute;pointer-events:none}
+.cell::before{left:50%;top:0;bottom:0;border-left:1.5px dashed var(--line)}
+.cell::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--line)}
+.cell b{font:400 clamp(130px,42vw,210px)/1 "Klee One",serif;position:relative;z-index:1}
+.cell.good{border-color:var(--ok)}
+.cell.bad{background:var(--soft)}
+.answer{display:flex;gap:8px;width:min(100%,460px)}
+.answer input{flex:1;font:inherit;font-size:18px;min-height:52px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
+.answer input.good{border-color:var(--ok);color:var(--ok)}
+.answer input.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.fiche{width:min(100%,560px);border-top:2px solid var(--red);padding-top:14px}
+.fiche h2{font:600 26px/1.15 "Klee One",serif;margin:0 0 10px;color:var(--red)}
+.fiche dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:0}
+.fiche dt{color:var(--mute);font-size:14px;padding-top:2px}
+.fiche dd{margin:0}
+.jp{font-family:"Klee One",serif;font-size:18px}
+.story{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:12px}
+.end{text-align:center;display:grid;gap:14px;justify-items:center;margin-top:20px}
+.end .score{font:600 clamp(60px,14vw,96px)/1 "Klee One",serif;color:var(--red)}
+.end .score.perfect{color:var(--ok)}
+.miss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.miss span{border:1.5px solid var(--line);border-radius:8px;padding:4px 10px}
+.miss b{font:400 24px "Klee One",serif;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.card{border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:10px;text-align:center;cursor:pointer;min-height:44px}
+.card b{display:block;font:400 48px/1.1 "Klee One",serif}
+.card small{color:var(--mute)}
+.card.sel{border-color:var(--red)}
+#detail{margin-top:20px}
+.save{margin-top:36px;padding-top:20px;border-top:1.5px solid var(--line)}
+.save h2{font:600 22px/1.2 "Klee One",serif;margin:0 0 6px}
+.save textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);margin:10px 0;resize:vertical;word-break:break-all}
+.msg{min-height:1.5em;margin:6px 0 0}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+[hidden]{display:none!important}
+@media(max-width:600px){.hard{grid-template-columns:minmax(0,1fr)}.fiche dl{grid-template-columns:minmax(0,1fr)}.fiche dt{padding-top:6px}.kl{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.prog div,.cell{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+	<h1>Kanji <span>en français</span></h1>
+	<nav>
+		<button id="navQuiz" aria-pressed="true">Entraînement</button>
+		<button id="navCards" aria-pressed="false">Fiches</button>
+	</nav>
+</header>
+
+<section id="vSetup">
+	<p class="lead">Choisis un niveau scolaire japonais et les groupes à réviser. Écris le sens en français de chaque kanji. Une seule erreur et la série recommence, jusqu'à la série parfaite.</p>
+	<div class="hard" id="due"></div>
+	<div class="hard" id="hard"></div>
+	<div class="grades" id="grades"></div>
+	<div class="bar"><button class="ghost" id="selAll">Tout cocher</button><button class="ghost" id="selNone">Tout décocher</button><span class="small" id="selCount"></span></div>
+	<div class="groups" id="groups" style="margin-top:10px"></div>
+	<div class="opts">
+		<label><input type="checkbox" id="optShuffle" checked> Ordre aléatoire</label>
+		<label><input type="checkbox" id="optStrict" checked> Série parfaite exigée</label>
+		<label><input type="checkbox" id="optAlways"> Montrer la fiche même si c'est juste</label>
+	</div>
+	<div class="bar"><button class="primary" id="start">Commencer</button><span class="small lg"><span><i class="m"></i>acquis</span><span><i class="o"></i>fragile</span><span><i class="w"></i>difficile</span></span></div>
+	<div class="save">
+		<h2>Sauvegarder ou transférer ma progression</h2>
+		<p class="small" style="margin:0">Ta progression reste dans ce navigateur. Copie ton code ici, puis colle-le sur ton autre appareil. À l'import, pour chaque kanji, c'est la révision la plus récente qui est gardée.</p>
+		<textarea id="code" placeholder="Colle ici un code de progression pour l'importer" spellcheck="false" aria-label="Code de progression"></textarea>
+		<div class="bar"><button id="exportBtn">Copier mon code</button><button id="importBtn">Importer ce code</button></div>
+		<p class="msg small" id="saveMsg" role="status"></p>
+	</div>
+</section>
+
+<section id="vQuiz" hidden>
+	<div class="top"><span id="counter" class="small"></span><button class="ghost" id="quit">Arrêter</button></div>
+	<div class="prog"><div id="progBar"></div></div>
+	<div class="stage">
+		<div class="cell" id="cell"><b id="kanji"></b></div>
+		<form class="answer" id="form" autocomplete="off">
+			<input id="input" placeholder="Sens en français" aria-label="Sens en français" autocapitalize="off" spellcheck="false">
+			<button class="primary" id="go">OK</button>
+		</form>
+		<div class="bar" id="actions"><button class="ghost" id="dunno">Je ne sais pas</button></div>
+		<div class="bar" id="after" hidden><button class="ghost" id="override">En fait, j'avais juste</button><button class="primary" id="next">Suivant ↵</button></div>
+		<div class="fiche" id="fiche" hidden></div>
+	</div>
+</section>
+
+<section id="vEnd" hidden>
+	<div class="end">
+		<div class="score" id="score"></div>
+		<p id="endMsg" style="margin:0"></p>
+		<div class="miss" id="miss"></div>
+		<div class="bar" style="justify-content:center">
+			<button class="primary" id="again">Recommencer toute la série</button>
+			<button id="retryMiss">Revoir seulement les erreurs</button>
+			<button class="ghost" id="back">Changer de groupes</button>
+		</div>
+	</div>
+</section>
+
+<section id="vCards" hidden>
+	<p class="lead">Toutes les fiches du niveau choisi. Clique sur un kanji pour voir sa composition, ses lectures et son histoire.</p>
+	<div class="grades" id="grades2"></div>
+	<div class="filters" id="filters"><button data-f="all" aria-pressed="true">Tous</button><button data-f="due" aria-pressed="false">À réviser aujourd'hui</button><button data-f="hard" aria-pressed="false">À retravailler</button><button data-f="sort" aria-pressed="false">Les plus difficiles d'abord</button></div>
+	<div class="cards" id="cards"></div>
+	<div class="fiche" id="detail" hidden></div>
+</section>
+</div>
+
+<script>
+{
+// [kanji, sens acceptés séparés par ";", on'yomi, kun'yomi, composition, histoire]
+const DATA = {1: [
+["一","un;une;1","イチ・イツ","ひと・ひと(つ)","Un seul trait horizontal.","Un doigt posé à plat sur la table : un."],
+["右","droite;à droite","ウ・ユウ","みぎ","ナ (une main) + 口 (bouche)","La main qui porte la nourriture à la bouche, c'est la main droite."],
+["雨","pluie","ウ","あめ・あま","Le ciel (一), un nuage-toit (冂) et des gouttes (丶)","Derrière la vitre, sous le ciel, quatre gouttes tombent : il pleut."],
+["円","cercle;yen;rond;monnaie","エン","まる(い)","Une forme fermée (冂) avec un guichet","Au guichet, tu paies en yens, des pièces bien rondes."],
+["王","roi","オウ","—","三 (trois traits : ciel, homme, terre) + 丨","Le trait vertical relie le ciel, les hommes et la terre : seul le roi fait ce lien."],
+["音","son;bruit;sonorité","オン・イン","おと・ね","立 (se tenir debout) + 日 (soleil)","Debout au lever du soleil, tu entends les premiers sons du jour."],
+["下","bas;dessous;en bas;descendre;sous","カ・ゲ","した・しも・さ(げる)・くだ(る)・お(りる)","Une ligne (一) et une marque en dessous","La petite marque est passée sous la ligne du sol : en bas."],
+["火","feu","カ","ひ・ほ","Un 人 avec deux étincelles","Un feu de camp : les flammes montent et deux étincelles jaillissent sur les côtés."],
+["花","fleur","カ","はな","艹 (herbe, sens) + 化 (se transformer, donne le son カ)","L'herbe qui se transforme devient fleur. Exemple de kanji « sens + son »."],
+["貝","coquillage;coquille","バイ (rare)","かい","目 (œil) + 八 (deux pattes)","Un œil sur deux petites pattes qui sort de sa coquille. Les coquillages servaient de monnaie : on le retrouve dans les kanji liés à l'argent."],
+["学","étudier;apprendre;étude;science","ガク","まな(ぶ)","⺍ (bouillonnement) + 冖 (toit) + 子 (enfant)","Un enfant sous le toit de l'école, les idées bouillonnent au-dessus de sa tête : il étudie."],
+["気","esprit;énergie;air;humeur;atmosphère","キ・ケ","—","气 (vapeur) + 〆","De la vapeur qui monte : l'air, l'énergie invisible, l'humeur (元気, être en forme)."],
+["九","neuf;9","キュウ・ク","ここの・ここの(つ)","Un bras qui se replie en crochet","Le trait s'enroule et se recourbe comme la boucle d'un 9."],
+["休","repos;se reposer;vacances;congé","キュウ","やす(む)","亻 (personne) + 木 (arbre)","Une personne adossée à un arbre : elle se repose."],
+["玉","joyau;boule;bille;perle","ギョク","たま","王 (roi) + 丶 (un point)","Le roi a toujours un point brillant avec lui : son joyau."],
+["金","or;argent;métal;monnaie","キン・コン","かね・かな","人 (toit) + 王 + deux pépites (丶丶)","Sous terre, à l'abri d'un toit, des pépites brillent : l'or, le métal, l'argent qu'on dépense."],
+["空","ciel;vide;air","クウ","そら・あ(く)・から","穴 (trou) + 工 (outil)","Creuse un trou avec un outil : il est vide, et au fond tu vois le ciel."],
+["月","lune;mois","ゲツ・ガツ","つき","Un croissant de lune stylisé","Un croissant de lune. La lune rythme les mois (一月, janvier)."],
+["犬","chien","ケン","いぬ","大 (grand) + 丶","Un grand animal avec un point dans le coin : son oreille dressée. Le chien."],
+["見","voir;regarder","ケン","み(る)・み(える)","目 (œil) + 儿 (jambes)","Un œil monté sur des jambes : il se déplace pour aller voir."],
+["五","cinq;5","ゴ","いつ・いつ(つ)","Deux lignes reliées par un zigzag","Entre le ciel et la terre, un éclair en forme de 5."],
+["口","bouche;ouverture;entree","コウ・ク","くち","Un carré ouvert","Une bouche grande ouverte, vue de face."],
+["校","école","コウ","—","木 (arbre, sens) + 交 (échanger, donne le son コウ)","Sous les arbres de la cour, les élèves échangent : l'école."],
+["左","gauche;à gauche","サ","ひだり","ナ (main) + 工 (outil)","La main qui tient l'outil pendant que la droite travaille : la gauche. Attention, l'ordre des traits diffère de 右."],
+["三","trois;3","サン","み・み(っつ)","Trois traits horizontaux","Trois doigts posés à plat."],
+["山","montagne;mont","サン","やま","Trois sommets","Une chaîne de trois sommets, le plus haut au milieu."],
+["子","enfant;fils","シ・ス","こ","Un bébé emmailloté","Un bébé emmailloté qui tend les bras, les jambes serrées dans le tissu."],
+["四","quatre;4","シ","よ・よん・よ(っつ)","囗 (cadre) + 儿","Une fenêtre aux quatre coins, avec des rideaux tirés."],
+["糸","fil","シ","いと","Un écheveau de soie","Une pelote de soie tordue, les brins pendent en bas."],
+["字","caractère;lettre;écriture","ジ","あざ","宀 (toit) + 子 (enfant, donne le son)","À la maison, sous le toit, l'enfant apprend ses caractères."],
+["耳","oreille","ジ","みみ","Le dessin d'une oreille","Une oreille vue de côté, avec ses replis."],
+["七","sept;7","シチ","なな・なな(つ)・なの","Un trait coupé par un crochet","Un 7 renversé, barré d'un trait comme on l'écrit en France."],
+["車","voiture;véhicule;roue;char","シャ","くるま","Une charrette vue de dessus","Vue d'en haut : la caisse au milieu, l'essieu vertical, une roue en haut et une en bas."],
+["手","main","シュ","て","Une main stylisée","Une main ouverte : trois traits pour les doigts, un trait pour le poignet."],
+["十","dix;10","ジュウ・ジッ","とお・と","Une croix","Une croix, comme les dix doigts croisés."],
+["出","sortir;partir","シュツ・スイ","で(る)・だ(す)","Deux 山 empilés","Une montagne sur une montagne : on grimpe et on sort par le haut."],
+["女","femme","ジョ・ニョ","おんな・め","Une femme agenouillée","Une femme agenouillée, les bras croisés devant elle."],
+["小","petit","ショウ","ちい(さい)・こ・お","Un trait central et deux petits points","Une petite chose qu'on coupe encore en deux miettes."],
+["上","haut;dessus;en haut;monter;sur","ジョウ・ショウ","うえ・かみ・あ(げる)・のぼ(る)","Une ligne (一) et une marque au-dessus","La marque pousse au-dessus de la ligne du sol : en haut."],
+["森","forêt","シン","もり","木 × 3","Trois arbres : une forêt (plus dense que 林, deux arbres)."],
+["人","personne;humain;homme;être humain","ジン・ニン","ひと","Une personne qui marche","Une personne de profil qui marche, deux jambes écartées."],
+["水","eau","スイ","みず","Un courant central et des éclaboussures","Le courant au milieu, l'eau qui éclabousse de chaque côté."],
+["正","correct;juste;exact","セイ・ショウ","ただ(しい)・まさ","一 (une ligne) + 止 (s'arrêter)","S'arrêter pile sur la ligne : c'est correct. Les Japonais comptent aussi avec ce kanji, trait par trait, jusqu'à 5."],
+["生","vie;vivre;naître;naissance;cru","セイ・ショウ","い(きる)・う(まれる)・なま","Une pousse qui sort de 土 (terre)","Une jeune pousse sort de terre : la vie naît."],
+["青","bleu;vert;jeune","セイ・ショウ","あお","龶 (pousse) + 月","Une jeune pousse sous la lune : la couleur bleu-vert de la nature. Le feu vert japonais se dit 青信号."],
+["夕","soir;crépuscule","セキ","ゆう","Une lune (月) à moitié levée","La lune n'est qu'à moitié levée : c'est le soir."],
+["石","pierre;caillou;roche","セキ・シャク・コク","いし","厂 (falaise) + 口 (un bloc)","Un bloc de pierre a roulé au pied de la falaise."],
+["赤","rouge","セキ・シャク","あか","土 (terre) + 火 (feu) déformé","La terre posée sur le feu devient rouge."],
+["千","mille;1000","セン","ち","ノ + 十 (dix)","Un trait de plus au-dessus du dix, et on passe à mille."],
+["川","rivière;fleuve","セン","かわ","Trois courants","Trois lignes d'eau qui coulent vers le bas : la rivière."],
+["先","avant;précédent;pointe;devant;futur","セン","さき","⺧ (une pousse) + 儿 (jambes)","Une pousse qui marche devant les autres : celui qui passe en premier (先生, le professeur)."],
+["早","tôt;rapide;vite","ソウ・サッ","はや(い)","日 (soleil) + 十","Le soleil se lève à peine au-dessus de la croix de l'horizon : il est tôt."],
+["草","herbe","ソウ","くさ","艹 (herbe, sens) + 早 (tôt, donne le son ソウ)","L'herbe pousse tôt le matin, avec la rosée."],
+["足","pied;jambe;suffire","ソク","あし・た(りる)","口 (genou) + 止 (pied)","Le genou en haut, le pied en bas : la jambe. Avoir assez de jambes, c'est suffire."],
+["村","village","ソン","むら","木 (arbre) + 寸 (mesure)","Des arbres et une petite mesure de terrain : un village."],
+["大","grand","ダイ・タイ","おお(きい)","Une personne bras écartés","Une personne écarte les bras : « grand comme ça ! »"],
+["男","homme;masculin;garçon","ダン・ナン","おとこ","田 (rizière) + 力 (force)","Celui qui met sa force dans la rizière : l'homme."],
+["竹","bambou","チク","たけ","Deux tiges avec leurs feuilles","Deux tiges de bambou, leurs feuilles pendent en haut."],
+["中","milieu;intérieur;dedans;centre","チュウ","なか","口 + un trait au centre","Une flèche plantée en plein milieu de la cible."],
+["虫","insecte;ver","チュウ","むし","Un insecte stylisé","Une tête, un corps et une petite queue : un insecte."],
+["町","ville;quartier;bourg","チョウ","まち","田 (rizière, sens) + 丁 (donne le son チョウ)","Les rizières ont été découpées en rues : le quartier, la petite ville."],
+["天","ciel;paradis;cieux","テン","あめ・あま","一 + 大 (grand)","Au-dessus du grand homme, il y a encore une ligne : le ciel."],
+["田","rizière;champ","デン","た","Un champ découpé en quatre","Une rizière vue d'avion, divisée en parcelles."],
+["土","terre;sol","ド・ト","つち","Une pousse sur le sol","Un petit tas de terre posé sur le sol."],
+["二","deux;2","ニ","ふた・ふた(つ)","Deux traits","Deux doigts posés à plat."],
+["日","jour;soleil;Japon","ニチ・ジツ","ひ・か","Un soleil stylisé","Le soleil, carré à cause du pinceau, avec un trait au centre. Il donne aussi le jour (日曜日, dimanche)."],
+["入","entrer;mettre","ニュウ","い(る)・はい(る)・い(れる)","Deux traits qui se rejoignent","Une entrée de tente : on se baisse pour entrer. Ne pas confondre avec 人."],
+["年","année;an","ネン","とし","Un épi de céréale stylisé","Une récolte de riz par an : l'année."],
+["白","blanc","ハク・ビャク","しろ","ノ (un rayon) + 日 (soleil)","Un rayon qui s'échappe du soleil : lumière blanche."],
+["八","huit;8","ハチ","や・や(っつ)","Deux traits qui s'écartent","Deux traits qui s'ouvrent comme un toboggan : huit."],
+["百","cent;100","ヒャク","—","一 (un) + 白 (blanc, donne le son ハク→ヒャク)","Un trait au-dessus de « blanc » : cent."],
+["文","phrase;texte;écrit;littérature","ブン・モン","ふみ","Un motif tatoué sur une poitrine","Un dessin gravé sur la peau devient signe, puis texte, puis littérature."],
+["木","arbre;bois","モク・ボク","き・こ","Un tronc, des branches et des racines","Un arbre : le tronc, les branches en haut, les racines en bas."],
+["本","livre;origine;base;vrai;racine","ホン","もと","木 (arbre) + 一 (une marque en bas)","Une marque à la racine de l'arbre : l'origine. Puis le livre, et le Japon (日本), l'origine du soleil."],
+["名","nom;célèbre","メイ・ミョウ","な","夕 (soir) + 口 (bouche)","Le soir, dans le noir, on doit dire son nom avec la bouche pour être reconnu."],
+["目","œil;yeux","モク・ボク","め","Un œil dressé à la verticale","Un œil tourné à la verticale, avec la pupille."],
+["立","se lever;debout;se tenir debout;se dresser","リツ・リュウ","た(つ)・た(てる)","Une personne debout sur le sol","Une personne bien droite, les pieds posés sur la ligne du sol."],
+["力","force;puissance;pouvoir","リョク・リキ","ちから","Un bras musclé","Un bras qui fait jouer son biceps."],
+["林","bois;bosquet","リン","はやし","木 × 2","Deux arbres : un petit bois (moins dense que 森)."],
+["六","six;6","ロク","む・む(っつ)・むい","亠 (un couvercle) + 八","Un chapeau posé sur deux jambes qui s'écartent : six."]
+]};
+const GRADES = [1, 2, 3, 4, 5, 6];
+const GROUP = 10;
+const $ = id => document.getElementById(id);
+const views = ["vSetup", "vQuiz", "vEnd", "vCards"];
+let grade = 1, picked = new Set([0]), queue = [], pos = 0, errors = [], answered = false, current = null;
+const FRAG_MAX = 5;
+const INTERVALS = [1, 2, 4, 7, 15, 30, 60, 120];
+let stats = {}, snapshot = null, filter = "all";
+try { stats = JSON.parse(localStorage.getItem("kanji-fr-stats") || "{}"); } catch (e) { stats = {}; }
+for (const k in stats)
+	if (typeof stats[k] === "number")
+		stats[k] = stats[k] ? {ok: 1, err: 0, frag: 0, day: "", seen: 0} : {ok: 0, err: 1, frag: 1, day: "", seen: 0};
+for (const k in stats)
+	if (stats[k].box === undefined)
+	{
+		stats[k].box = 0;
+		stats[k].due = "";
+	}
+
+// Transforme une ligne de données en objet carte
+function toCard(row)
+{
+	return {k: row[0], m: row[1].split(";"), on: row[2], kun: row[3], comp: row[4], story: row[5]};
+}
+
+// Renvoie les cartes du niveau courant
+function cards()
+{
+	return (DATA[grade] || []).map(toCard);
+}
+
+// Normalise une réponse : minuscules, sans accents, sans articles ni ponctuation
+function norm(s)
+{
+	let t = s.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "");
+	t = t.replace(/['’\-]/g, " ").replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+	let prev;
+	do
+	{
+		prev = t;
+		t = t.replace(/^(le|la|les|l|un|une|des|du|de|d|se|s|a)\s+/, "");
+	} while (t !== prev);
+	return t.replace(/s$/, "");
+}
+
+// Vérifie si la réponse correspond à l'un des sens acceptés
+function isRight(answer, card)
+{
+	const a = norm(answer);
+	if (!a)
+		return false;
+	return card.m.some(m => norm(m) === a);
+}
+
+// Sauvegarde les statistiques dans le navigateur
+function saveStats()
+{
+	try { localStorage.setItem("kanji-fr-stats", JSON.stringify(stats)); } catch (e) {}
+}
+
+// Renvoie la date du jour au format AAAA-MM-JJ (heure locale)
+function today()
+{
+	return addDays(0);
+}
+
+// Renvoie la date dans n jours au format AAAA-MM-JJ (heure locale)
+function addDays(n)
+{
+	const d = new Date();
+	d.setDate(d.getDate() + n);
+	return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+// Renvoie les statistiques d'un kanji, en les créant si besoin
+function stat(k)
+{
+	if (!stats[k])
+		stats[k] = {ok: 0, err: 0, frag: 0, day: "", seen: 0, box: 0, due: ""};
+	return stats[k];
+}
+
+// Enregistre une réponse : une erreur augmente la fragilité, une réussite un autre jour la diminue
+function record(k, ok)
+{
+	const s = stat(k);
+	s.seen = Date.now();
+	if (ok)
+	{
+		s.ok++;
+		if (s.frag > 0 && s.day !== today())
+		{
+			s.frag--;
+			s.day = today();
+		}
+		if (!s.due || s.due <= today())
+		{
+			s.due = addDays(INTERVALS[s.box]);
+			s.box = Math.min(s.box + 1, INTERVALS.length - 1);
+		}
+	}
+	else
+	{
+		s.err++;
+		s.frag = Math.min(FRAG_MAX, s.frag + 1);
+		s.day = today();
+		s.box = 0;
+		s.due = addDays(1);
+	}
+	saveStats();
+}
+
+// Renvoie la classe de niveau d'un kanji : "" (jamais vu), m (acquis), o (fragile), w (difficile)
+function level(k)
+{
+	const s = stats[k];
+	if (!s || !(s.ok + s.err))
+		return "";
+	if (s.frag >= 3)
+		return "w";
+	return s.frag > 0 ? "o" : "m";
+}
+
+// Renvoie tous les kanji à retravailler, tous niveaux confondus, les plus difficiles d'abord
+function hardCards()
+{
+	return Object.keys(DATA).flatMap(g => DATA[g].map(toCard)).filter(c => stats[c.k] && stats[c.k].frag > 0).sort((a, b) => stats[b.k].frag - stats[a.k].frag || stats[b.k].err - stats[a.k].err);
+}
+
+// Indique si un kanji déjà vu doit être révisé aujourd'hui
+function isDue(k)
+{
+	const s = stats[k];
+	return !!s && (s.ok + s.err) > 0 && (!s.due || s.due <= today());
+}
+
+// Renvoie le nombre de jours entre aujourd'hui et une date AAAA-MM-JJ
+function daysUntil(date)
+{
+	const [y, m, d] = date.split("-").map(Number);
+	const now = new Date();
+	return Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+}
+
+// Formate une date de révision à venir
+function when(date)
+{
+	const n = daysUntil(date);
+	if (n <= 0)
+		return "aujourd'hui";
+	if (n === 1)
+		return "demain";
+	const [y, m, d] = date.split("-").map(Number);
+	return "dans " + n + " jours (le " + new Date(y, m - 1, d).toLocaleDateString("fr-FR", {day: "numeric", month: "long"}) + ")";
+}
+
+// Construit le bloc des révisions du jour et l'aperçu des jours suivants
+function renderDue()
+{
+	const all = Object.keys(DATA).flatMap(g => DATA[g].map(toCard));
+	const list = all.filter(c => isDue(c.k)).sort((a, b) => stats[b.k].frag - stats[a.k].frag);
+	const soon = {};
+	all.forEach(c => { const s = stats[c.k]; if (s && s.due && s.due > today()) { const n = daysUntil(s.due); if (n <= 7) soon[n] = (soon[n] || 0) + 1; } });
+	const next = Object.keys(soon).map(Number).sort((a, b) => a - b).map(n => (n === 1 ? "demain" : "dans " + n + " j") + " : " + soon[n]).join(" · ");
+	const info = `<p class="small">${next ? "À venir : " + next : "Aucune révision prévue cette semaine."}</p>`;
+	if (!list.length)
+	{
+		$("due").innerHTML = `<div><h2>Révisions du jour</h2><p class="small">Rien à réviser aujourd'hui. Tu peux apprendre un nouveau groupe.</p>${info}</div>`;
+		return;
+	}
+	$("due").innerHTML = `<div><h2>Révisions du jour</h2><div class="kl">${list.map(c => `<i class="${level(c.k)}">${c.k}</i>`).join("")}</div>${info}</div><button class="primary" id="startDue">Réviser ${list.length > 1 ? "les " + list.length + " kanji" : "le kanji"} du jour</button>`;
+	$("startDue").onclick = () => startRun(list);
+}
+
+// Formate le temps écoulé depuis la dernière révision
+function ago(t)
+{
+	if (!t)
+		return "date inconnue";
+	const days = Math.floor((Date.now() - t) / 86400000);
+	if (days === 0)
+		return "aujourd'hui";
+	return days === 1 ? "hier" : "il y a " + days + " jours";
+}
+
+// Construit le bloc de la série à retravailler
+function renderHard()
+{
+	const list = hardCards();
+	if (!list.length)
+	{
+		$("hard").innerHTML = `<div><h2>Série à retravailler</h2><p class="small">Vide pour l'instant. Chaque kanji raté viendra s'y ajouter, et n'en sortira qu'après avoir été réussi plusieurs jours différents.</p></div>`;
+		return;
+	}
+	$("hard").innerHTML = `<div><h2>Série à retravailler</h2><div class="kl">${list.map(c => `<i class="${level(c.k)}">${c.k}</i>`).join("")}</div></div><button class="primary" id="startHard">${list.length > 1 ? "Réviser ces " + list.length + " kanji" : "Réviser ce kanji"}</button>`;
+	$("startHard").onclick = () => startRun(list);
+}
+
+// Encode la progression en un code texte copiable
+function exportCode()
+{
+	const bytes = new TextEncoder().encode(JSON.stringify(stats));
+	let bin = "";
+	bytes.forEach(b => bin += String.fromCharCode(b));
+	return "KANJI1-" + btoa(bin);
+}
+
+// Décode un code de progression et renvoie les statistiques, ou null si le code est invalide
+function decodeCode(code)
+{
+	const clean = code.trim().replace(/\s+/g, "");
+	if (!clean.startsWith("KANJI1-"))
+		return null;
+	try
+	{
+		const bin = atob(clean.slice(7));
+		const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+		return data && typeof data === "object" && !Array.isArray(data) ? data : null;
+	}
+	catch (e)
+	{
+		return null;
+	}
+}
+
+// Affiche un message dans la zone de sauvegarde
+function saveMessage(text, ok)
+{
+	$("saveMsg").textContent = text;
+	$("saveMsg").className = "msg small " + (ok ? "ok" : "bad");
+}
+
+// Copie le code de progression dans la zone de texte et le presse-papiers
+function doExport()
+{
+	const code = exportCode();
+	$("code").value = code;
+	$("code").select();
+	const n = Object.keys(stats).length;
+	const manual = () => saveMessage("Le code est sélectionné ci-dessus : copie-le à la main (" + n + " kanji).", true);
+	if (!navigator.clipboard)
+		return manual();
+	navigator.clipboard.writeText(code).then(() => saveMessage("Code copié (" + n + " kanji). Colle-le sur ton autre appareil.", true), manual);
+}
+
+// Fusionne un code importé avec la progression actuelle
+function doImport()
+{
+	const data = decodeCode($("code").value);
+	if (!data)
+		return saveMessage("Ce code n'est pas valide. Vérifie qu'il est complet et commence par KANJI1-.", false);
+	let added = 0;
+	for (const k in data)
+	{
+		const s = data[k];
+		if (!s || typeof s !== "object" || typeof s.seen !== "number")
+			continue;
+		if (!stats[k] || s.seen > (stats[k].seen || 0))
+		{
+			stats[k] = {ok: +s.ok || 0, err: +s.err || 0, frag: Math.min(FRAG_MAX, +s.frag || 0), day: String(s.day || ""), seen: s.seen, box: Math.min(INTERVALS.length - 1, +s.box || 0), due: String(s.due || "")};
+			added++;
+		}
+	}
+	saveStats();
+	$("code").value = "";
+	saveMessage(added ? added + " kanji mis à jour depuis le code." : "Rien à mettre à jour : ta progression ici est déjà la plus récente.", true);
+	renderSetup();
+}
+
+// Affiche une seule vue et masque les autres
+function show(view)
+{
+	views.forEach(v => $(v).hidden = v !== view);
+	$("navQuiz").setAttribute("aria-pressed", view !== "vCards");
+	$("navCards").setAttribute("aria-pressed", view === "vCards");
+}
+
+// Construit les boutons de niveaux scolaires
+function renderGrades(target, after)
+{
+	$(target).innerHTML = GRADES.map(g => `<button data-g="${g}" aria-pressed="${g === grade}" ${DATA[g] ? "" : "disabled title=\"Bientôt\""}>${g}<sup>e</sup> année</button>`).join("");
+	$(target).querySelectorAll("button").forEach(b => b.onclick = () => { grade = +b.dataset.g; picked = new Set([0]); after(); });
+}
+
+// Construit l'écran de choix des groupes
+function renderSetup()
+{
+	renderGrades("grades", renderSetup);
+	renderDue();
+	renderHard();
+	const list = cards();
+	const n = Math.ceil(list.length / GROUP);
+	let html = "";
+	for (let i = 0; i < n; i++)
+	{
+		const part = list.slice(i * GROUP, (i + 1) * GROUP);
+		const ks = part.map(c => `<i class="${level(c.k)}">${c.k}</i>`).join("");
+		html += `<div class="group ${picked.has(i) ? "on" : ""}" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${picked.has(i)}"><span class="box">${picked.has(i) ? "✓" : ""}</span><div class="kl">${ks}</div></div>`;
+	}
+	$("groups").innerHTML = html;
+	$("groups").querySelectorAll(".group").forEach(g =>
+	{
+		const toggle = () => { const i = +g.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); renderSetup(); };
+		g.onclick = toggle;
+		g.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } };
+	});
+	const total = [...picked].reduce((s, i) => s + list.slice(i * GROUP, (i + 1) * GROUP).length, 0);
+	$("selCount").textContent = total + " kanji sélectionné" + (total > 1 ? "s" : "");
+	$("start").disabled = total === 0;
+}
+
+// Mélange un tableau (Fisher-Yates)
+function shuffle(arr)
+{
+	for (let i = arr.length - 1; i > 0; i--)
+	{
+		const j = Math.floor(Math.random() * (i + 1));
+		[arr[i], arr[j]] = [arr[j], arr[i]];
+	}
+	return arr;
+}
+
+// Lance une série avec les cartes données
+function startRun(list)
+{
+	queue = $("optShuffle").checked ? shuffle(list.slice()) : list.slice();
+	pos = 0;
+	errors = [];
+	show("vQuiz");
+	nextCard();
+}
+
+// Lance une série à partir des groupes cochés
+function startPicked()
+{
+	const list = cards();
+	startRun([...picked].sort((a, b) => a - b).flatMap(i => list.slice(i * GROUP, (i + 1) * GROUP)));
+}
+
+// Échappe le texte avant de l'insérer en HTML
+function esc(s)
+{
+	return String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
+}
+
+// Génère la ligne d'historique personnel d'un kanji
+function historyHTML(k)
+{
+	const s = stats[k];
+	if (!s || !(s.ok + s.err))
+		return `<dt>Ton historique</dt><dd>Jamais révisé</dd>`;
+	const dots = "●".repeat(s.frag) + "○".repeat(FRAG_MAX - s.frag);
+	const label = {m: "acquis", o: "fragile", w: "difficile"}[level(k)];
+	return `<dt>Ton historique</dt><dd>Trouvé ${s.ok} fois, raté ${s.err} fois · vu ${ago(s.seen)}</dd>
+		<dt>Prochaine révision</dt><dd>${s.due ? when(s.due) : "aujourd'hui"}</dd>
+		<dt>Fragilité</dt><dd><span class="frag" aria-label="${s.frag} sur ${FRAG_MAX}">${dots}</span> ${label}${s.frag ? " · encore " + s.frag + " jour" + (s.frag > 1 ? "s" : "") + " de réussite pour sortir de la série à retravailler" : ""}</dd>`;
+}
+
+// Génère le contenu HTML d'une fiche kanji
+function ficheHTML(c)
+{
+	return `<h2>${esc(c.m[0])}</h2>
+	<dl>
+		<dt>Sens acceptés</dt><dd>${c.m.map(esc).join(", ")}</dd>
+		<dt>Composition</dt><dd>${esc(c.comp)}</dd>
+		<dt>On'yomi</dt><dd class="jp">${esc(c.on)}</dd>
+		<dt>Kun'yomi</dt><dd class="jp">${esc(c.kun)}</dd>
+		${historyHTML(c.k)}
+	</dl>
+	<div class="story">${esc(c.story)}</div>`;
+}
+
+// Affiche la carte suivante ou l'écran de fin
+function nextCard()
+{
+	if (pos >= queue.length)
+		return endRun();
+	current = queue[pos];
+	answered = false;
+	$("kanji").textContent = current.k;
+	$("cell").className = "cell";
+	$("input").value = "";
+	$("input").className = "";
+	$("input").disabled = false;
+	$("go").disabled = false;
+	$("fiche").hidden = true;
+	$("after").hidden = true;
+	$("actions").hidden = false;
+	$("counter").textContent = (pos + 1) + " / " + queue.length + (errors.length ? " · " + errors.length + " erreur" + (errors.length > 1 ? "s" : "") : "");
+	$("progBar").style.width = (pos / queue.length * 100) + "%";
+	$("input").focus();
+}
+
+// Corrige la réponse saisie et affiche la fiche si besoin
+function validate(giveUp)
+{
+	if (answered)
+		return;
+	const value = $("input").value;
+	if (!giveUp && !value.trim())
+		return;
+	answered = true;
+	const ok = !giveUp && isRight(value, current);
+	snapshot = JSON.stringify(stats[current.k] || null);
+	record(current.k, ok);
+	$("input").disabled = true;
+	$("go").disabled = true;
+	$("input").className = ok ? "good" : "bad";
+	$("cell").className = "cell " + (ok ? "good" : "bad");
+	if (!ok)
+		errors.push(current);
+	if (ok && !$("optAlways").checked)
+	{
+		setTimeout(() => { pos++; nextCard(); }, 450);
+		return;
+	}
+	$("fiche").innerHTML = ficheHTML(current);
+	$("fiche").hidden = false;
+	$("actions").hidden = true;
+	$("after").hidden = false;
+	$("override").hidden = ok;
+	$("next").focus();
+}
+
+// Accepte malgré tout la réponse (synonyme non prévu, faute de frappe)
+function override()
+{
+	errors = errors.filter(c => c !== current);
+	const before = JSON.parse(snapshot);
+	if (before)
+		stats[current.k] = before;
+	else
+		delete stats[current.k];
+	record(current.k, true);
+	pos++;
+	nextCard();
+}
+
+// Affiche le résultat de la série
+function endRun()
+{
+	show("vEnd");
+	const total = queue.length, good = total - errors.length;
+	const perfect = errors.length === 0;
+	$("score").textContent = good + " / " + total;
+	$("score").className = "score" + (perfect ? " perfect" : "");
+	$("endMsg").textContent = perfect ? "Série parfaite ! Les kanji fragiles restent quand même dans ta série à retravailler." : ($("optStrict").checked ? "Pas encore parfait : on recommence toute la série." : "Voici les kanji à revoir.");
+	$("miss").innerHTML = errors.map(c => `<span><b>${c.k}</b>${esc(c.m[0])}</span>`).join("");
+	$("retryMiss").hidden = perfect;
+	$("again").textContent = perfect ? "Refaire la série" : "Recommencer toute la série";
+	$("again").focus();
+}
+
+// Construit la grille des fiches du niveau
+function renderCards()
+{
+	renderGrades("grades2", renderCards);
+	$("filters").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
+	let list = cards().map((c, i) => ({c, i}));
+	if (filter === "due")
+		list = list.filter(x => isDue(x.c.k));
+	if (filter === "hard")
+		list = list.filter(x => stats[x.c.k] && stats[x.c.k].frag > 0);
+	if (filter === "sort")
+		list.sort((a, b) => ((stats[b.c.k] || {}).frag || 0) - ((stats[a.c.k] || {}).frag || 0) || ((stats[b.c.k] || {}).err || 0) - ((stats[a.c.k] || {}).err || 0));
+	$("cards").innerHTML = list.length ? list.map(x => `<button class="card ${level(x.c.k)}" data-i="${x.i}"><b>${x.c.k}</b><small>${esc(x.c.m[0])}</small></button>`).join("") : `<p class="small">Aucun kanji dans cette catégorie pour ce niveau.</p>`;
+	$("cards").querySelectorAll(".card").forEach(b => b.onclick = () =>
+	{
+		$("cards").querySelectorAll(".card").forEach(x => x.classList.toggle("sel", x === b));
+		$("detail").innerHTML = `<div class="kl" style="font-size:64px;margin-bottom:8px">${b.querySelector("b").textContent}</div>` + ficheHTML(cards()[+b.dataset.i]);
+		$("detail").hidden = false;
+		$("detail").scrollIntoView({behavior: "smooth", block: "nearest"});
+	});
+	$("detail").hidden = true;
+}
+
+$("form").onsubmit = e => { e.preventDefault(); validate(false); };
+$("dunno").onclick = () => validate(true);
+$("next").onclick = () => { pos++; nextCard(); };
+$("override").onclick = override;
+$("quit").onclick = () => { show("vSetup"); renderSetup(); };
+$("start").onclick = startPicked;
+$("again").onclick = () => startRun(queue);
+$("retryMiss").onclick = () => startRun(errors);
+$("back").onclick = () => { show("vSetup"); renderSetup(); };
+$("selAll").onclick = () => { picked = new Set([...Array(Math.ceil(cards().length / GROUP)).keys()]); renderSetup(); };
+$("selNone").onclick = () => { picked = new Set(); renderSetup(); };
+$("exportBtn").onclick = doExport;
+$("importBtn").onclick = doImport;
+$("navQuiz").onclick = () => { show("vSetup"); renderSetup(); };
+$("navCards").onclick = () => { show("vCards"); renderCards(); };
+$("filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.f; renderCards(); });
+document.addEventListener("keydown", e =>
+{
+	if (e.key === "Enter" && answered && !$("vQuiz").hidden && document.activeElement !== $("next") && document.activeElement !== $("override"))
+	{
+		e.preventDefault();
+		pos++;
+		nextCard();
+	}
+});
+renderSetup();
+if ("serviceWorker" in navigator && location.protocol === "https:")
+	navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
