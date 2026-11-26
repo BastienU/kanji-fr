@@ -1,0 +1,162 @@
+# Kanji de 2e année : kanji | sens acceptés (séparés par ;) | composition | histoire
+# Écrit à la main. Les lectures sont ajoutées par build_data.py depuis KANJIDIC2.
+刀 | couteau;sabre;épée | Une lame recourbée et son manche | Un sabre vu de profil : la lame courbe et la poignée. À droite d'un kanji, il devient 刂.
+万 | dix mille;10000;myriade | 一 + une forme en crochet | Un trait, puis un crochet qui s'enroule sans fin : dix mille, un nombre immense. Les prix en yens se comptent souvent en 万.
+工 | travail;artisan;construction;industrie;outil | Une enclume ou une équerre | Une enclume d'artisan : le plateau, le pied et le socle. Le travail manuel, l'industrie.
+丸 | rond;boule;cercle;entier | 九 + 丶 (un point) | Neuf (九) qui roule avec un point : une petite boule bien ronde.
+才 | talent;génie;âge;ans | Une pousse qui perce le sol | Une jeune pousse qui perce déjà la terre : un talent précoce. Sert aussi à dire l'âge (二十才). À ne pas confondre avec 扌.
+弓 | arc | Un arc tendu | Un arc vu de côté, avec sa corde qui zigzague.
+分 | partager;diviser;minute;comprendre;partie | 八 (s'écarter) + 刀 (couteau) | Le couteau coupe, et les deux parts s'écartent : diviser. Une heure divisée donne les minutes, et un problème bien découpé, on le comprend (分かる).
+方 | direction;côté;manière;façon;personne | 亠 + une forme de charrue | Une personne qui pointe une direction avec sa canne : la direction, la façon de faire. Poliment, une personne (この方).
+内 | intérieur;dedans;interne | 冂 (cadre) + 人 (personne) | Une personne qui entre dans le cadre : elle est à l'intérieur.
+心 | cœur;esprit;sentiment | Un cœur stylisé | Le cœur et ses battements autour. Debout à gauche d'un kanji, il devient 忄.
+少 | peu;un peu;rare | 小 (petit) + 丿 | Petit (小) avec un trait qui s'en va : il en reste encore moins. Peu.
+引 | tirer;attirer;soustraire | 弓 (arc) + 丨 (la corde) | On tire sur la corde de l'arc.
+今 | maintenant;présent | 𠆢 (toit) + un trait + une forme de flèche | Sous le toit, on se rassemble à cet instant précis : maintenant.
+公 | public;officiel | 八 (s'écarter) + 厶 (privé) | On ouvre ce qui était privé (厶) : ça devient public.
+元 | origine;début;base;ancien | 二 + 儿 (jambes) | Une tête (二) posée sur des jambes : le haut, le point de départ. L'origine. 元気, être en forme.
+切 | couper;trancher;important | 七 (sept) + 刀 (couteau) | Sept coups de couteau : on coupe. Aussi « précieux, important » dans 大切.
+太 | gros;épais;gras | 大 (grand) + 丶 | Plus grand que grand : il a un point de plus, il est gros.
+父 | père | Deux mains qui tiennent une hache | Les deux traits du haut et la croix : le père qui manie la hache pour la famille.
+戸 | porte;battant | Un battant de porte | Une porte à un seul battant. À deux battants, c'est 門.
+止 | arrêter;s'arrêter;cesser;stop | Une empreinte de pied | Une empreinte de pied immobile : on s'arrête. On l'a déjà vu dans 正.
+友 | ami;amie;camarade | 𠂇 (main) + 又 (main) | Deux mains qui se serrent : un ami.
+毛 | poil;cheveux;fourrure;laine | Une touffe de poils | Une mèche de poils qui pousse et se recourbe au bout.
+午 | midi | Un pilon stylisé | Il ressemble à 牛 sans la corne qui dépasse : à midi, le soleil est droit et rien ne dépasse. 午前 le matin, 午後 l'après-midi.
+牛 | vache;bœuf;taureau | Une tête de bœuf avec une corne | Une tête de bœuf vue de face, avec une corne qui dépasse en haut.
+用 | utiliser;usage;affaire;tâche | Un seau ou une palissade | Un seau dont on se sert tous les jours : utiliser, une affaire à régler (用事).
+外 | extérieur;dehors;étranger | 夕 (soir) + 卜 (divination) | Le soir, le devin lit les présages dehors : l'extérieur. 外国, l'étranger.
+市 | ville;marché;cité | 亠 (couvercle) + 巾 (tissu) | Des étals couverts de toile : le marché, puis la ville qui grandit autour.
+北 | nord | Deux personnes dos à dos | Deux personnes se tournent le dos pour fuir le froid : le nord.
+半 | moitié;demi;milieu | 丷 + 二 + 丨 | Un trait vertical coupe pile au milieu : la moitié. 三時半, trois heures et demie.
+広 | large;vaste;spacieux | 广 (abri) + 厶 | Sous un grand abri ouvert, il y a de la place : c'est vaste.
+古 | vieux;ancien | 十 (dix) + 口 (bouche) | Ce qui est passé par dix bouches, de génération en génération : c'est vieux.
+母 | mère;maman | 女 (femme) avec deux points | Une femme avec deux points pour la poitrine : la mère qui nourrit.
+台 | socle;plateforme;support;table | 厶 + 口 | Un objet posé sur une estrade : un socle, une table. Compte aussi les machines et les voitures.
+兄 | grand frère;frère aîné | 口 (bouche) + 儿 (jambes) | Une grande bouche sur des jambes : le grand frère qui donne des ordres.
+矢 | flèche | Une flèche et son empennage | Une flèche : la pointe en haut, l'empennage en bas. Elle part de l'arc 弓.
+冬 | hiver | 夂 (pas lents) + deux traits de glace | Des pas lents sur deux plaques de glace : l'hiver.
+行 | aller;faire;ligne;rang | 彳 (pas) + 亍 (pas) | Un carrefour vu d'en haut : on y va. Aussi accomplir (行う), une ligne de texte, et la banque (銀行).
+自 | soi;soi-même;propre | Un nez | Un nez : les Japonais se désignent en montrant leur nez. Soi-même.
+地 | terre;sol;terrain | 土 (terre) + 也 | La terre (土) qui s'étend : le sol, le terrain. 地図, la carte.
+合 | correspondre;s'accorder;réunir;ensemble | 𠆢 (couvercle) + 一 + 口 | Un couvercle qui s'ajuste pile sur un pot : ça correspond.
+会 | rencontrer;réunion;association | 𠆢 (toit) + 云 | Des gens réunis sous un même toit : une réunion, se rencontrer (会う).
+同 | même;identique;pareil | 冂 (cadre) + 一 + 口 | Toutes les bouches dans le même cadre disent la même chose : identique.
+当 | toucher;atteindre;juste;correct | ⺌ + ヨ | Une flèche qui touche la cible en plein : juste. 本当, vrai.
+多 | beaucoup;nombreux | 夕 + 夕 | Soir après soir, les jours s'accumulent : beaucoup.
+回 | tourner;fois;tour | 口 dans 口 | Un tourbillon vu d'en haut : ça tourne. Un tour, une fois (一回).
+考 | penser;réfléchir;considérer | 耂 (vieillard) + 丂 | Le vieil homme, courbé, réfléchit longuement.
+色 | couleur | 𠂊 + 巴 | Une personne penchée sur une autre : le teint du visage qui change. La couleur.
+光 | lumière;briller;rayon | ⺌ (rayons) + 一 + 儿 (jambes) | Une personne qui porte un feu sur la tête : des rayons de lumière.
+西 | ouest | Un nid d'oiseau | L'oiseau rentre au nid quand le soleil se couche : l'ouest.
+交 | croiser;mélanger;échanger;fréquenter | 亠 + 父 | Une personne aux jambes croisées : croiser, échanger. On l'a vu dans 校, où il donne le son コウ.
+寺 | temple;temple bouddhiste | 土 + 寸 (main, mesure) | Un lieu où l'on mesure (寸) la terre (土) avec soin : le temple bouddhiste.
+米 | riz;Amérique;mètre | Une tige et ses grains | Une croix avec quatre grains : le riz. Par le son, il désigne aussi l'Amérique (米国).
+肉 | viande;chair | 冂 + deux 人 | Un morceau de viande avec ses fibres. Dans les kanji du corps, il devient ⺼.
+毎 | chaque;tous les | 𠂉 + 母 (mère) | Une mère avec une épingle dans les cheveux, chaque jour : chaque. 毎日, tous les jours.
+羽 | plume;aile | Deux ailes | Deux plumes côte à côte : des ailes. Compte aussi les oiseaux et les lapins.
+池 | étang;mare;bassin | 氵 (eau) + 也 | De l'eau (氵) retenue : un étang.
+言 | dire;parole;mot | 亠 + 二 + 口 (bouche) | Des mots qui sortent de la bouche par vagues : dire. À gauche, il devient 訁.
+体 | corps | 亻 (personne) + 本 (base) | La base (本) de la personne (亻) : son corps.
+作 | faire;fabriquer;créer;produire | 亻 (personne) + 乍 | Une personne qui scie et assemble : elle fabrique.
+来 | venir;prochain;suivant | Un épi de blé | Le blé venu d'ailleurs, apporté par le ciel : venir. 来年, l'année prochaine.
+社 | société;entreprise;sanctuaire;compagnie | 礻 (autel) + 土 (terre) | L'autel du dieu de la terre, où le village se réunit : le sanctuaire. Puis l'entreprise (会社).
+近 | proche;près | 辶 (avancer) + 斤 (hache) | Il suffit d'avancer d'une longueur de hache : c'est tout près.
+何 | quoi;que;combien | 亻 (personne) + 可 (donne le son) | Une personne qui porte une charge sur l'épaule : « Qu'est-ce que tu portes ? »
+形 | forme;figure | 开 + 彡 (traits) | Des traits de pinceau (彡) qui dessinent un contour : la forme.
+声 | voix;son | 士 + une forme proche de 尸 | Un musicien qui frappe une pierre sonore : un son, puis la voix.
+売 | vendre | 士 + 冖 + 儿 | Un marchand (士) derrière son étal couvert : il vend. L'inverse est 買.
+走 | courir | 土 + 龰 (pied) | Un pied qui file sur la terre : courir.
+谷 | vallée | 八 + 八 + 口 | De l'eau qui s'écoule entre deux pentes vers l'ouverture : la vallée.
+図 | plan;carte;dessin;schéma | 囗 (cadre) + un dessin | Un plan tracé dans un cadre : une carte, un dessin. 図書館, la bibliothèque.
+角 | angle;coin;corne | Une corne | Une corne d'animal avec ses stries : la corne, puis l'angle et le coin de rue.
+弟 | petit frère;frère cadet | 丷 + 弓 + 丨 | Une corde enroulée autour d'un bâton, du bas vers le haut : celui qui vient après, le petit frère.
+里 | village;hameau;village natal | 田 (rizière) + 土 (terre) | Des rizières et de la terre : le village natal.
+麦 | blé;orge | 龶 (épis) + 夂 (pieds) | Des épis en haut, et des pieds qui les foulent en bas : le blé.
+汽 | vapeur | 氵 (eau) + 气 (vapeur) | L'eau (氵) qui devient vapeur (气). 汽車, le train à vapeur.
+国 | pays;nation | 囗 (enclos) + 玉 (joyau) | Le joyau du roi protégé par une frontière : le pays.
+長 | long;chef;durée | Un vieillard aux longs cheveux | Un vieil homme aux cheveux longs : long, et le chef, le plus âgé.
+明 | clair;lumineux;lumière | 日 (soleil) + 月 (lune) | Le soleil et la lune ensemble : tout est clair.
+知 | savoir;connaître | 矢 (flèche) + 口 (bouche) | Une parole qui va droit au but comme une flèche : savoir.
+東 | est | 木 (arbre) + 日 (soleil) | Le soleil qui se lève derrière l'arbre : l'est.
+画 | dessin;image;trait;tableau | 一 + 由 + 凵 | Un champ délimité par des traits : un dessin. 映画, un film.
+直 | droit;direct;réparer;immédiatement | 十 + 目 (œil) + un angle | Dix yeux qui regardent droit devant : direct, honnête. Aussi réparer (直す).
+京 | capitale | 亠 + 口 + 小 | Un grand bâtiment sur une colline : la capitale (東京, 京都).
+門 | porte;portail | Deux battants | Une porte à deux battants. À un seul battant, c'est 戸.
+店 | magasin;boutique | 广 (abri) + 占 (donne le son) | Un abri ouvert où l'on installe ses marchandises : la boutique.
+夜 | nuit;soir | 亠 + 亻 + 夕 (soir) | Une personne sous un toit, et la lune du soir : la nuit.
+歩 | marcher;pas | 止 (pied) + 少 | Un pied, puis l'autre : marcher.
+岩 | rocher;roc | 山 (montagne) + 石 (pierre) | Une pierre (石) grosse comme une montagne (山) : un rocher.
+姉 | grande sœur;sœur aînée | 女 (femme) + 市 (donne le son) | La femme (女) qui va déjà seule au marché (市) : la grande sœur.
+妹 | petite sœur;sœur cadette | 女 (femme) + 未 (pas encore) | La femme qui n'est pas encore (未) grande : la petite sœur.
+後 | après;derrière;plus tard | 彳 (pas) + 幺 (fil) + 夂 (pas lents) | Celui qui marche à petits pas, entravé par un fil, reste derrière : après, plus tard.
+前 | devant;avant | 䒑 + 月 + 刂 | Une proue de bateau qui fend l'eau en avançant : devant, avant.
+思 | penser;croire | 田 (le cerveau) + 心 (cœur) | La tête (田) et le cœur (心) ensemble : penser.
+海 | mer;océan | 氵 (eau) + 毎 (donne le son) | L'eau (氵) qui est là chaque (毎) jour, à perte de vue : la mer.
+食 | manger;nourriture;repas | 𠆢 (couvercle) + 良 (bon) | Un plat couvert, bon à manger. À gauche, il devient 飠.
+活 | vivant;actif;vie | 氵 (eau) + 舌 (langue) | De l'eau sur la langue : on se sent revivre.
+点 | point;note;allumer | 占 + 灬 (feu) | Les braises (灬) font de petits points : un point, une note.
+風 | vent;style;manière | 几 (voile) + 虫 (insecte) | Un insecte emporté sous une voile gonflée : le vent. Aussi le style (和風).
+計 | mesurer;compter;calculer;planifier | 訁 (parole) + 十 (dix) | Compter à voix haute jusqu'à dix : mesurer, calculer. 時計, la montre.
+首 | cou;tête | 䒑 (cheveux) + 自 (nez) | Les cheveux et le nez : la tête, puis le cou qui la porte.
+室 | pièce;salle;chambre | 宀 (toit) + 至 (arriver) | Là où l'on arrive (至) sous le toit (宀) : la pièce. 教室, la salle de classe.
+南 | sud | 十 + 冂 + 丷 + 干 | Une croix en haut et, dessous, une pièce fermée où il fait chaud comme dans le sud.
+科 | science;section;matière;département | 禾 (céréale) + 斗 (mesure) | On trie les céréales (禾) avec une mesure (斗) : classer, les matières, la science (科学).
+星 | étoile | 日 (soleil) + 生 (naître) | Un petit soleil qui naît dans la nuit : une étoile.
+春 | printemps | 三 + 人 + 日 (soleil) | Le soleil (日) sous les plantes qui repoussent : le printemps.
+秋 | automne | 禾 (céréale) + 火 (feu) | On brûle les tiges des céréales après la récolte : l'automne.
+茶 | thé | 艹 (plante) + 人 + 木 (arbre) | Une personne entre la plante et l'arbre : la feuille de thé.
+昼 | midi;jour;journée | 尺 + 旦 (le soleil sur l'horizon) | Le soleil bien au-dessus de l'horizon : la journée, midi. 昼ご飯, le déjeuner.
+時 | temps;heure;moment | 日 (soleil) + 寺 (donne le son) | Le soleil (日) avance pendant que le temple (寺) sonne les heures : le temps.
+家 | maison;famille;foyer | 宀 (toit) + 豕 (cochon) | Un cochon sous un toit : autrefois, la maison abritait aussi les bêtes. La maison, la famille.
+高 | haut;élevé;cher | Une haute tour | Une tour à étages avec son toit pointu : haut. Aussi cher, quand le prix est élevé.
+通 | passer;traverser;circuler;rue | 辶 (avancer) + 甬 (donne le son) | On avance par un passage : traverser, circuler. 通り, la rue.
+書 | écrire | 聿 (pinceau) + 曰 (dire) | Une main tient le pinceau (聿) et pose ce qu'elle dit : écrire.
+原 | plaine;champ;origine;original | 厂 (falaise) + 泉 (source) | Une source au pied d'une falaise : l'origine, puis la plaine qui s'étend.
+記 | noter;écrire;inscrire;récit | 訁 (parole) + 己 (soi) | Mettre ses propres (己) paroles (訁) par écrit : noter.
+馬 | cheval | Un cheval de profil | La crinière, et les quatre points pour les pattes : un cheval.
+帰 | rentrer;retourner;revenir | 丨 + ノ + ヨ + 冖 + 巾 | Quelqu'un balaie la maison au retour des siens : rentrer chez soi.
+紙 | papier | 糸 (fil) + 氏 (donne le son) | Des fibres (糸) pressées en feuille : le papier.
+夏 | été | 一 + 自 + 夂 (pas lents) | Une tête sous le soleil qui avance à pas lents : la chaleur de l'été.
+弱 | faible | Deux 弓 avec des plumes | Deux arcs mous, juste bons à lancer des plumes : faible. L'inverse est 強.
+理 | raison;logique;principe | ⺩ (joyau) + 里 (donne le son) | Les veines du jade (⺩) qui suivent un ordre : la logique, la raison.
+教 | enseigner | 孝 + 攵 (frapper) | Un maître avec son bâton (攵) devant un enfant : enseigner.
+野 | champ;plaine;sauvage | 里 (village) + 予 (donne le son) | Au-delà du village (里) : les champs, la nature sauvage.
+強 | fort;puissant | 弓 (arc) + 厶 + 虫 | Un arc solide, tendu par un insecte coriace : fort.
+組 | groupe;équipe;assembler;tresser | 糸 (fil) + 且 (donne le son) | Des fils (糸) tressés ensemble : assembler, une équipe.
+船 | bateau;navire | 舟 (barque) + 八 + 口 | Une barque (舟) assez grande pour beaucoup de monde : le navire.
+黒 | noir | 里 + 灬 (feu) | Le feu (灬) qui noircit la cheminée : noir.
+細 | fin;mince;étroit;détaillé | 糸 (fil) + 田 | Un fil (糸) très fin : mince, détaillé.
+週 | semaine | 辶 (avancer) + 周 (un tour) | Un tour complet (周) qui avance : une semaine.
+鳥 | oiseau | Un oiseau de profil | Un oiseau avec son œil, ses plumes et ses pattes (les quatre points). Comme 馬, mais avec un œil.
+雪 | neige | ⻗ (pluie) + ヨ (balai) | Une pluie qu'on balaie : la neige.
+黄 | jaune | 廿 + 由 + 八 | Une ceinture ornée d'un jade jaune. Retiens 黄色, jaune.
+魚 | poisson | Un poisson tête en haut | La tête, le corps à écailles (田) et la queue (灬) : un poisson.
+間 | intervalle;entre;espace;temps | 門 (porte) + 日 (soleil) | Le soleil vu par l'interstice de la porte : l'intervalle, l'espace entre deux choses. 時間, le temps.
+場 | lieu;endroit;place | 土 (terre) + 昜 | Un terrain (土) au soleil : un lieu, une place.
+道 | route;chemin;voie | 辶 (avancer) + 首 (tête) | On avance tête en avant : la route, la voie (柔道, la voie de la souplesse).
+番 | numéro;tour;rang | 釆 + 田 | Des empreintes dans la rizière, l'une après l'autre : le tour, le numéro. 一番, le premier.
+朝 | matin | 𠦝 + 月 (lune) | Le soleil se lève entre les herbes alors que la lune est encore là : le matin.
+買 | acheter | 罒 (filet) + 貝 (coquillage, argent) | On ramasse des coquillages-monnaie (貝) dans son filet (罒) pour acheter.
+答 | réponse;répondre;solution | ⺮ (bambou) + 合 (correspondre) | Une tablette de bambou (⺮) qui correspond (合) à la question : la réponse.
+絵 | dessin;image;peinture | 糸 (fil) + 会 (donne le son) | Des fils (糸) de couleur réunis (会) en broderie : un dessin, une image.
+雲 | nuage | ⻗ (pluie) + 云 | Ce qui monte avant la pluie (⻗) : le nuage.
+晴 | beau temps;s'éclaircir;dégagé | 日 (soleil) + 青 (donne le son) | Le soleil (日) dans un ciel bleu (青) : il fait beau.
+新 | nouveau;neuf | 亲 + 斤 (hache) | Du bois fraîchement coupé à la hache (斤) : neuf.
+話 | parler;conversation;histoire | 訁 (parole) + 舌 (langue) | Des paroles (訁) qui passent par la langue (舌) : parler. 電話, le téléphone.
+数 | nombre;compter;chiffre | 米 + 女 + 攵 | On compte les grains de riz (米) un par un : le nombre.
+電 | électricité;éclair | ⻗ (pluie) + 申 (éclair) | L'éclair (申) qui jaillit de l'orage (⻗) : l'électricité.
+楽 | plaisir;agréable;musique;facile | 白 + deux petits traits + 木 | Un instrument en bois (木) : la musique, puis le plaisir. 楽しい, amusant.
+遠 | loin;lointain | 辶 (avancer) + 袁 (donne le son) | Il faut avancer (辶) longtemps : c'est loin. L'inverse est 近.
+園 | jardin;parc | 囗 (enclos) + 袁 (donne le son) | Un enclos (囗) planté : le jardin, le parc. 公園, le parc public.
+語 | langue;mot;langage | 訁 (parole) + 吾 (donne le son) | Les paroles (訁) de chez moi (吾) : la langue. 日本語, le japonais.
+聞 | entendre;écouter;demander | 門 (porte, donne le son) + 耳 (oreille) | Une oreille (耳) collée à la porte (門) : entendre.
+歌 | chanson;chanter | 哥 + 欠 (bouche ouverte) | Une bouche grande ouverte (欠) qui répète les notes : chanter.
+読 | lire | 訁 (parole) + 売 (vendre) | Le marchand (売) qui lit ses annonces à voix haute (訁) : lire.
+算 | calculer;compter | ⺮ (bambou) + 目 + 廾 (deux mains) | Deux mains qui déplacent les baguettes de bambou du boulier : calculer.
+鳴 | chanter;crier;sonner | 口 (bouche) + 鳥 (oiseau) | Un oiseau (鳥) qui ouvre le bec (口) : il chante, il crie.
+線 | ligne;fil;trait | 糸 (fil) + 泉 (source) | Un fil (糸) aussi continu qu'une source (泉) : une ligne.
+頭 | tête | 豆 (donne le son) + 頁 (tête) | Une tête (頁) ronde comme un haricot (豆).
+親 | parent;intime;proche | 立 + 木 + 見 (voir) | Le parent debout (立) sur un arbre (木) qui veille (見) sur son enfant.
+顔 | visage | 彦 + 頁 (tête) | Le devant de la tête (頁) : le visage.
+曜 | jour de la semaine | 日 (soleil) + 翟 (donne le son) | Le soleil (日) et les astres qui donnent leur nom aux jours : 月曜日, lundi.

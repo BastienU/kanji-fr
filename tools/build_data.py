@@ -4,6 +4,9 @@ Sources (licence CC BY-SA 4.0, voir README) :
 - kanjium (https://github.com/mvf/kanjium) : data/source_files/kanjidict.txt, elements.txt, radicals.txt, radicals_variants.txt, phonetics.txt
 - KANJIDIC2 (EDRDG) : kanjidic2.xml, pour la liste des kanji usuels et les sens en français
 
+Les kanji de 2e année (sens, composition, histoire) sont écrits à la main dans tools/annee2.txt ;
+leurs lectures viennent de KANJIDIC2.
+
 Usage : python tools/build_data.py <dossier kanjium/data/source_files> <chemin kanjidic2.xml>
 """
 import json
@@ -64,12 +67,38 @@ RADICAL_FR = {"一": "un", "二": "deux", "八": "huit", "十": "dix", "乙": "c
 # Même composant écrit avec un autre point de code dans les données
 ALIASES = {"辶": {"辶", "\ufa66", "⻌", "⻍"}, "⺩": {"⺩", "王"}, "訁": {"訁", "言"}, "釒": {"釒", "金"}, "飠": {"飠", "食", "𩙿"}}
 
+# Lectures trop rares pour être affichées
+RARE_READINGS = {"メエトル"}
+
 TYPES = {"Pictograph": "Pictogramme : le dessin d'une chose", "Ideograph": "Idéogramme simple : un symbole abstrait", "Compound ideograph": "Idéogramme composé : le sens vient des parties", "Phono-semantic compound": "Composé sens + son : une partie donne le sens, l'autre la prononciation"}
 
 
 # Lit un fichier texte séparé par des tabulations
 def rows(path):
 	return [l.rstrip("\n").split("\t") for l in open(path, encoding="utf8")]
+
+
+# Lit les kanji écrits à la main pour un niveau : kanji | sens | composition | histoire
+def read_level(path):
+	out = []
+	for line in open(path, encoding="utf8"):
+		if line.strip() and not line.startswith("#"):
+			k, sens, comp, story = [x.strip() for x in line.split("|")]
+			out.append((k, sens, comp, story))
+	return out
+
+
+# Met en forme les lectures KANJIDIC2 : okurigana entre parenthèses, sans préfixes ni suffixes, en nombre limité
+def readings(char, kind, limit):
+	out = []
+	for r in char.iter("reading"):
+		t = r.text
+		if r.get("r_type") != kind or "-" in t or t in RARE_READINGS:
+			continue
+		t = re.sub(r"\.(.+)$", r"(\1)", t)
+		if t not in out:
+			out.append(t)
+	return "・".join(out[:limit]) or "—"
 
 
 # Construit la liste des composants et les informations des kanji de 1re année
@@ -79,9 +108,10 @@ def main(src, xml_path):
 	el = {r[0]: r for r in rows(src / "elements.txt")}
 	rv = {r[0]: r for r in rows(src / "radicals_variants.txt")}
 	rd = {r[0]: r for r in rows(src / "radicals.txt")}
-	fr, grade, joyo = {}, {}, []
+	fr, grade, joyo, chars = {}, {}, [], {}
 	for c in ET.parse(xml_path).getroot().iter("character"):
 		k = c.findtext("literal")
+		chars[k] = c
 		fr[k] = [m.text for m in c.iter("meaning") if m.get("m_lang") == "fr"]
 		g = c.findtext("misc/grade")
 		if g and int(g) <= 8:
@@ -89,8 +119,14 @@ def main(src, xml_path):
 	for k in joyo:
 		m = re.search(r"\((\d)\w\w grade of primary", kd.get(k, [""] * 13)[12])
 		grade[k] = int(m.group(1)) if m else 7
+	level2 = read_level(Path(__file__).resolve().parent / "annee2.txt")
+	missing = [k for k in joyo if grade.get(k) == 2 and k not in {x[0] for x in level2}]
+	if missing or len(level2) != 160:
+		sys.exit(f"2e année incomplète : {len(level2)} kanji, manquants {''.join(missing)}")
+	site = GRADE1 + "".join(x[0] for x in level2)
+	data2 = [[k, sens, readings(chars[k], "ja_on", 3), readings(chars[k], "ja_kun", 4), comp, story] for k, sens, comp, story in level2]
 	freq = lambda k: int(kd[k][15]) if k in kd and kd[k][15].isdigit() else 9999
-	order = lambda k: (k not in GRADE1, grade.get(k, 9), freq(k))
+	order = lambda k: (k not in site, grade.get(k, 9), freq(k))
 	first_fr = lambda k: next((m for m in fr.get(k, []) if "radical" not in m), "")
 	variants = {}
 	for v, r in rv.items():
@@ -120,7 +156,7 @@ def main(src, xml_path):
 		comps.append([c, sens, base, pos, name, expl, ex])
 
 	info = {}
-	for k in GRADE1:
+	for k in site:
 		r = kd[k]
 		rad, var = r[1], r[2]
 		shown = var or rad
@@ -133,16 +169,16 @@ def main(src, xml_path):
 		forms = [k] + variants.get(k, [])
 		used = [x for x in joyo if x in el and x != k and any(f in el[x][6].split(",") for f in forms) and x not in series]
 		info[k] = {"r": shown, "rf": rad_fr, "rn": name, "own": rad == k, "p": phon, "pf": first_fr(phon) if phon else "", "t": TYPES.get(r[5], ""), "s": examples(series, 6), "in": examples(used), "v": [f for f in variants.get(k, []) if f in "".join(x[0] for x in COMPONENTS)]}
-	return comps, info
+	return comps, info, data2
 
 
 if __name__ == "__main__":
-	comps, info = main(sys.argv[1], sys.argv[2])
+	comps, info, data2 = main(sys.argv[1], sys.argv[2])
 	page = Path(__file__).resolve().parent.parent / "index.html"
 	html = page.read_text(encoding="utf8")
-	block = "// <données générées>\nconst COMP = " + json.dumps(comps, ensure_ascii=False) + ";\nconst INFO = " + json.dumps(info, ensure_ascii=False) + ";\n// </données générées>"
+	block = "// <données générées>\nconst COMP = " + json.dumps(comps, ensure_ascii=False) + ";\nconst INFO = " + json.dumps(info, ensure_ascii=False) + ";\nDATA[2] = " + json.dumps(data2, ensure_ascii=False) + ";\n// </données générées>"
 	html, n = re.subn(r"// <données générées>.*?// </données générées>", lambda m: block, html, flags=re.S)
 	if n != 1:
 		sys.exit("Marqueurs « données générées » introuvables dans index.html")
 	page.write_text(html, encoding="utf8")
-	print(f"{len(comps)} composants, {len(info)} fiches enrichies")
+	print(f"{len(comps)} composants, {len(data2)} kanji de 2e année, {len(info)} fiches enrichies")

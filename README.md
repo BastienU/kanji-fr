@@ -34,7 +34,7 @@ Les composants et les informations ajoutées aux fiches sont produits par `tools
 python tools/build_data.py <kanjium>/data/source_files <jisho-data>/data/kanjidic2.xml
 ```
 
-Les sens, explications et histoires des composants et des kanji de 1re année sont écrits à la main, dans le script et dans `index.html`.
+Les sens, explications et histoires sont écrits à la main : composants dans le script, kanji de 1re année dans `index.html`, kanji de 2e année dans `tools/annee2.txt`. Les lectures de la 2e année viennent de KANJIDIC2.
 
 ## Sources et licence des données
 
