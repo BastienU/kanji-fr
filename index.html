@@ -128,11 +128,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 </header>
 
 <section id="vSetup">
-	<p class="lead">Commence par les composants, les briques qui reviennent dans les kanji, puis suis les niveaux scolaires japonais. Écris le sens en français de chaque kanji. Une seule erreur et la série recommence, jusqu'à la série parfaite.</p>
+	<p class="lead">Commence par les composants, les briques qui reviennent dans les kanji, puis suis les niveaux scolaires japonais. Tu peux cocher des groupes dans plusieurs niveaux pour faire une seule grande série. Écris le sens en français de chaque kanji. Une seule erreur et la série recommence, jusqu'à la série parfaite.</p>
 	<div class="hard" id="due"></div>
 	<div class="hard" id="hard"></div>
 	<div class="grades" id="grades"></div>
-	<div class="bar"><button class="ghost" id="selAll">Tout cocher</button><button class="ghost" id="selNone">Tout décocher</button><span class="small" id="selCount"></span></div>
+	<div class="bar"><button class="ghost" id="selAll">Tout cocher</button><button class="ghost" id="selNone">Tout décocher</button><button class="ghost" id="selClear">Vider toute la sélection</button><span class="small" id="selCount"></span></div>
 	<div class="groups" id="groups" style="margin-top:10px"></div>
 	<div class="opts">
 		<label><input type="checkbox" id="optShuffle" checked> Ordre aléatoire</label>
@@ -289,11 +289,18 @@ const GRADES = [0, 1, 2, 3, 4, 5, 6];
 const GROUP = 10;
 const $ = id => document.getElementById(id);
 const views = ["vSetup", "vQuiz", "vEnd", "vCards"];
-let grade = 1, picked = new Set([0]), queue = [], pos = 0, errors = [], answered = false, current = null;
+let grade = 1, picked = new Set(["1:0"]), queue = [], pos = 0, errors = [], answered = false, current = null;
 const FRAG_MAX = 5;
 const INTERVALS = [1, 2, 4, 7, 15, 30, 60, 120];
 let stats = {}, snapshot = null, filter = "all";
 try { stats = JSON.parse(localStorage.getItem("kanji-fr-stats") || "{}"); } catch (e) { stats = {}; }
+try
+{
+	const saved = JSON.parse(localStorage.getItem("kanji-fr-picked") || "null");
+	if (Array.isArray(saved))
+		picked = new Set(saved.filter(x => typeof x === "string" && /^\d:\d+$/.test(x)));
+}
+catch (e) {}
 for (const k in stats)
 	if (typeof stats[k] === "number")
 		stats[k] = stats[k] ? {ok: 1, err: 0, frag: 0, day: "", seen: 0} : {ok: 0, err: 1, frag: 1, day: "", seen: 0};
@@ -575,8 +582,28 @@ function show(view)
 // Construit les boutons de niveaux scolaires
 function renderGrades(target, after)
 {
-	$(target).innerHTML = GRADES.map(g => `<button data-g="${g}" aria-pressed="${g === grade}" ${DATA[g] ? "" : "disabled title=\"Bientôt\""}>${gradeLabel(g)}</button>`).join("");
-	$(target).querySelectorAll("button").forEach(b => b.onclick = () => { grade = +b.dataset.g; picked = new Set([0]); after(); });
+	const badge = g => target === "grades" && pickedIn(g).length ? ` · ${pickedCards(g).length}` : "";
+	$(target).innerHTML = GRADES.map(g => `<button data-g="${g}" aria-pressed="${g === grade}" ${DATA[g] ? "" : "disabled title=\"Bientôt\""}>${gradeLabel(g)}${badge(g)}</button>`).join("");
+	$(target).querySelectorAll("button").forEach(b => b.onclick = () => { grade = +b.dataset.g; after(); });
+}
+
+// Renvoie les numéros de groupes cochés pour un niveau, dans l'ordre
+function pickedIn(g)
+{
+	return [...picked].filter(x => x.startsWith(g + ":")).map(x => +x.split(":")[1]).sort((a, b) => a - b);
+}
+
+// Renvoie les cartes des groupes cochés pour un niveau
+function pickedCards(g)
+{
+	const list = (DATA[g] || []).map(toCard);
+	return pickedIn(g).flatMap(i => list.slice(i * GROUP, (i + 1) * GROUP));
+}
+
+// Enregistre la sélection de groupes dans le navigateur
+function savePicked()
+{
+	try { localStorage.setItem("kanji-fr-picked", JSON.stringify([...picked])); } catch (e) {}
 }
 
 // Construit l'écran de choix des groupes
@@ -592,17 +619,19 @@ function renderSetup()
 	{
 		const part = list.slice(i * GROUP, (i + 1) * GROUP);
 		const ks = part.map(c => `<i class="${level(c.k)}">${c.k}</i>`).join("");
-		html += `<div class="group ${picked.has(i) ? "on" : ""}" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${picked.has(i)}"><span class="box">${picked.has(i) ? "✓" : ""}</span><div class="kl">${ks}</div></div>`;
+		const on = picked.has(grade + ":" + i);
+		html += `<div class="group ${on ? "on" : ""}" data-i="${i}" role="checkbox" tabindex="0" aria-checked="${on}"><span class="box">${on ? "✓" : ""}</span><div class="kl">${ks}</div></div>`;
 	}
 	$("groups").innerHTML = html;
 	$("groups").querySelectorAll(".group").forEach(g =>
 	{
-		const toggle = () => { const i = +g.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); renderSetup(); };
+		const toggle = () => { const key = grade + ":" + g.dataset.i; picked.has(key) ? picked.delete(key) : picked.add(key); savePicked(); renderSetup(); };
 		g.onclick = toggle;
 		g.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } };
 	});
-	const total = [...picked].reduce((s, i) => s + list.slice(i * GROUP, (i + 1) * GROUP).length, 0);
-	$("selCount").textContent = total + " kanji sélectionné" + (total > 1 ? "s" : "");
+	const parts = GRADES.filter(g => pickedIn(g).length).map(g => gradeLabel(g) + " : " + pickedCards(g).length);
+	const total = GRADES.reduce((sum, g) => sum + pickedCards(g).length, 0);
+	$("selCount").textContent = total + " sélectionné" + (total > 1 ? "s" : "") + (parts.length > 1 ? " (" + parts.join(", ") + ")" : "");
 	$("start").disabled = total === 0;
 }
 
@@ -630,8 +659,7 @@ function startRun(list)
 // Lance une série à partir des groupes cochés
 function startPicked()
 {
-	const list = cards();
-	startRun([...picked].sort((a, b) => a - b).flatMap(i => list.slice(i * GROUP, (i + 1) * GROUP)));
+	startRun(GRADES.flatMap(pickedCards));
 }
 
 // Échappe le texte avant de l'insérer en HTML
@@ -931,8 +959,9 @@ $("start").onclick = startPicked;
 $("again").onclick = () => startRun(queue);
 $("retryMiss").onclick = () => startRun(errors);
 $("back").onclick = () => { show("vSetup"); renderSetup(); };
-$("selAll").onclick = () => { picked = new Set([...Array(Math.ceil(cards().length / GROUP)).keys()]); renderSetup(); };
-$("selNone").onclick = () => { picked = new Set(); renderSetup(); };
+$("selAll").onclick = () => { [...Array(Math.ceil(cards().length / GROUP)).keys()].forEach(i => picked.add(grade + ":" + i)); savePicked(); renderSetup(); };
+$("selNone").onclick = () => { pickedIn(grade).forEach(i => picked.delete(grade + ":" + i)); savePicked(); renderSetup(); };
+$("selClear").onclick = () => { picked.clear(); savePicked(); renderSetup(); };
 $("exportBtn").onclick = doExport;
 $("importBtn").onclick = doImport;
 $("navQuiz").onclick = () => { show("vSetup"); renderSetup(); };
