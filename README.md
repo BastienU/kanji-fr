@@ -1,6 +1,6 @@
 # Kanji en français
 
-Quiz de kanji : on écrit le sens en français. Catégorie « Composants » (radicaux et leurs formes selon la position), fiches avec radical, élément sonore et « on le retrouve dans », révisions espacées, série à retravailler, recherche par sens, lecture ou kanji collé, export et import de la progression. L'application fonctionne hors connexion une fois ajoutée à l'écran d'accueil de l'iPhone.
+Quiz de kanji : on écrit le sens en français. Catégorie « Composants » (radicaux et leurs formes selon la position), fiches avec radical, élément sonore et « on le retrouve dans », révisions espacées, série à retravailler, recherche par sens, lecture ou kanji collé, séries sur plusieurs niveaux, chrono par kanji avec pause, export et import de la progression. L'application fonctionne hors connexion une fois ajoutée à l'écran d'accueil de l'iPhone.
 
 ## Mise en ligne gratuite avec GitHub Pages
 

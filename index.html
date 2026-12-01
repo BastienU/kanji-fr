@@ -78,6 +78,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .cell::after{top:50%;left:0;right:0;border-top:1.5px dashed var(--line)}
 .cell b{font:400 clamp(130px,42vw,210px)/1 "Klee One",serif;position:relative;z-index:1}
 .cell.good{border-color:var(--ok)}
+.cell.paused b{visibility:hidden}
+.pz{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:2;font:600 28px/1.2 "Klee One",serif;color:var(--mute);background:var(--paper)}
+.pz small{font:14px "Zen Kaku Gothic New",sans-serif}
+.chrono{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.topbtn{display:flex;gap:4px;align-items:center}
 .cell.bad{background:var(--soft)}
 .answer{display:flex;gap:8px;width:min(100%,460px)}
 .answer input{flex:1;font:inherit;font-size:18px;min-height:52px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
@@ -138,6 +143,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 		<label><input type="checkbox" id="optShuffle" checked> Ordre aléatoire</label>
 		<label><input type="checkbox" id="optStrict" checked> Série parfaite exigée</label>
 		<label><input type="checkbox" id="optAlways"> Montrer la fiche même si c'est juste</label>
+		<label><input type="checkbox" id="optChrono" checked> Afficher le chrono</label>
 	</div>
 	<div class="bar"><button class="primary" id="start">Commencer</button><span class="small lg"><span><i class="m"></i>acquis</span><span><i class="o"></i>fragile</span><span><i class="w"></i>difficile</span></span></div>
 	<div class="save">
@@ -150,10 +156,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
 </section>
 
 <section id="vQuiz" hidden>
-	<div class="top"><span id="counter" class="small"></span><button class="ghost" id="quit">Arrêter</button></div>
+	<div class="top"><span id="counter" class="small"></span><div class="topbtn"><span id="chrono" class="small chrono" aria-live="off"></span><button class="ghost" id="pause">Pause</button><button class="ghost" id="quit">Arrêter</button></div></div>
 	<div class="prog"><div id="progBar"></div></div>
 	<div class="stage">
-		<div class="cell" id="cell"><b id="kanji"></b></div>
+		<div class="cell" id="cell"><b id="kanji"></b><span class="pz" id="pz" hidden>En pause<small>Touche « Reprendre » pour continuer</small></span></div>
 		<form class="answer" id="form" autocomplete="off">
 			<input id="input" placeholder="Sens en français" aria-label="Sens en français" autocapitalize="off" spellcheck="false">
 			<button class="primary" id="go">OK</button>
@@ -169,9 +175,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 		<div class="score" id="score"></div>
 		<p id="endMsg" style="margin:0"></p>
 		<div class="miss" id="miss"></div>
+		<div id="slow" hidden><p class="small" style="margin:6px 0">Les plus lents de cette série</p><div class="miss" id="slowList"></div></div>
 		<div class="bar" style="justify-content:center">
 			<button class="primary" id="again">Recommencer toute la série</button>
 			<button id="retryMiss">Revoir seulement les erreurs</button>
+			<button id="retrySlow" hidden>Refaire les plus lents</button>
 			<button class="ghost" id="back">Changer de groupes</button>
 		</div>
 	</div>
@@ -185,7 +193,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 	</div>
 	<div id="browse">
 	<div class="grades" id="grades2"></div>
-	<div class="filters" id="filters"><button data-f="all" aria-pressed="true">Tous</button><button data-f="due" aria-pressed="false">À réviser aujourd'hui</button><button data-f="hard" aria-pressed="false">À retravailler</button><button data-f="sort" aria-pressed="false">Les plus difficiles d'abord</button></div>
+	<div class="filters" id="filters"><button data-f="all" aria-pressed="true">Tous</button><button data-f="due" aria-pressed="false">À réviser aujourd'hui</button><button data-f="hard" aria-pressed="false">À retravailler</button><button data-f="sort" aria-pressed="false">Les plus difficiles d'abord</button><button data-f="slow" aria-pressed="false">Les plus lents d'abord</button></div>
 	</div>
 	<div id="notyet"></div>
 	<div class="cards" id="cards"></div>
@@ -289,6 +297,7 @@ const GRADES = [0, 1, 2, 3, 4, 5, 6];
 const GROUP = 10;
 const $ = id => document.getElementById(id);
 const views = ["vSetup", "vQuiz", "vEnd", "vCards"];
+let shownAt = 0, elapsed = 0, paused = false, tick = null, lastMs = 0, runTimes = [];
 let grade = 1, picked = new Set(["1:0"]), queue = [], pos = 0, errors = [], answered = false, current = null;
 const FRAG_MAX = 5;
 const INTERVALS = [1, 2, 4, 7, 15, 30, 60, 120];
@@ -487,6 +496,78 @@ function ago(t)
 	return days === 1 ? "hier" : "il y a " + days + " jours";
 }
 
+// Formate une durée en secondes, par exemple « 2,4 s »
+function secs(ms)
+{
+	return (ms / 1000).toFixed(1).replace(".", ",") + " s";
+}
+
+// Enregistre le temps d'une bonne réponse (on garde les 5 derniers)
+function recordTime(k, ms)
+{
+	const s = stat(k);
+	s.t = (s.t || []).concat(Math.round(ms)).slice(-5);
+	saveStats();
+}
+
+// Renvoie le temps moyen des dernières bonnes réponses, ou 0 s'il n'y en a pas
+function avgTime(k)
+{
+	const t = (stats[k] || {}).t || [];
+	return t.length ? t.reduce((a, b) => a + b, 0) / t.length : 0;
+}
+
+// Renvoie le temps écoulé sur la carte en cours, sans compter les pauses
+function elapsedMs()
+{
+	return elapsed + (paused || answered ? 0 : performance.now() - shownAt);
+}
+
+// Met à jour l'affichage du chrono
+function drawChrono()
+{
+	$("chrono").textContent = $("optChrono").checked ? secs(elapsedMs()) : "";
+}
+
+// Met la série en pause : masque le kanji et arrête le chrono
+function pause()
+{
+	if (paused || answered || $("vQuiz").hidden)
+		return;
+	elapsed += performance.now() - shownAt;
+	paused = true;
+	$("cell").classList.add("paused");
+	$("pz").hidden = false;
+	$("input").disabled = true;
+	$("go").disabled = true;
+	$("pause").textContent = "Reprendre";
+	drawChrono();
+}
+
+// Reprend la série là où elle s'était arrêtée
+function resume()
+{
+	if (!paused)
+		return;
+	paused = false;
+	shownAt = performance.now();
+	$("cell").classList.remove("paused");
+	$("pz").hidden = true;
+	$("input").disabled = false;
+	$("go").disabled = false;
+	$("pause").textContent = "Pause";
+	$("input").focus();
+}
+
+// Arrête le chrono de la série (fin ou abandon)
+function stopChrono()
+{
+	clearInterval(tick);
+	tick = null;
+	if (paused)
+		resume();
+}
+
 // Construit le bloc de la série à retravailler
 function renderHard()
 {
@@ -561,7 +642,7 @@ function doImport()
 			continue;
 		if (!stats[k] || s.seen > (stats[k].seen || 0))
 		{
-			stats[k] = {ok: +s.ok || 0, err: +s.err || 0, frag: Math.min(FRAG_MAX, +s.frag || 0), day: String(s.day || ""), seen: s.seen, box: Math.min(INTERVALS.length - 1, +s.box || 0), due: String(s.due || "")};
+			stats[k] = {ok: +s.ok || 0, err: +s.err || 0, frag: Math.min(FRAG_MAX, +s.frag || 0), day: String(s.day || ""), seen: s.seen, box: Math.min(INTERVALS.length - 1, +s.box || 0), due: String(s.due || ""), t: Array.isArray(s.t) ? s.t.map(Number).filter(n => n > 0).slice(-5) : []};
 			added++;
 		}
 	}
@@ -652,7 +733,10 @@ function startRun(list)
 	queue = $("optShuffle").checked ? shuffle(list.slice()) : list.slice();
 	pos = 0;
 	errors = [];
+	runTimes = [];
 	show("vQuiz");
+	clearInterval(tick);
+	tick = setInterval(drawChrono, 100);
 	nextCard();
 }
 
@@ -678,6 +762,7 @@ function historyHTML(k)
 	const label = {m: "acquis", o: "fragile", w: "difficile"}[level(k)];
 	return `<dt>Ton historique</dt><dd>Trouvé ${s.ok} fois, raté ${s.err} fois · vu ${ago(s.seen)}</dd>
 		<dt>Prochaine révision</dt><dd>${s.due ? when(s.due) : "aujourd'hui"}</dd>
+		${s.t && s.t.length ? `<dt>Temps de réponse</dt><dd>${secs(avgTime(k))} en moyenne · dernier : ${secs(s.t[s.t.length - 1])}</dd>` : ""}
 		<dt>Fragilité</dt><dd><span class="frag" aria-label="${s.frag} sur ${FRAG_MAX}">${dots}</span> ${label}${s.frag ? " · encore " + s.frag + " jour" + (s.frag > 1 ? "s" : "") + " de réussite pour sortir de la série à retravailler" : ""}</dd>`;
 }
 
@@ -739,6 +824,11 @@ function nextCard()
 		return endRun();
 	current = queue[pos];
 	answered = false;
+	paused = false;
+	elapsed = 0;
+	shownAt = performance.now();
+	$("pz").hidden = true;
+	$("pause").textContent = "Pause";
 	$("kanji").textContent = current.k;
 	$("cell").className = "cell";
 	$("input").value = "";
@@ -761,10 +851,18 @@ function validate(giveUp)
 	const value = $("input").value;
 	if (!giveUp && !value.trim())
 		return;
+	lastMs = elapsedMs();
+	elapsed = lastMs;
 	answered = true;
+	drawChrono();
 	const ok = !giveUp && isRight(value, current);
 	snapshot = JSON.stringify(stats[current.k] || null);
 	record(current.k, ok);
+	if (ok)
+	{
+		recordTime(current.k, lastMs);
+		runTimes.push({c: current, ms: lastMs});
+	}
 	$("input").disabled = true;
 	$("go").disabled = true;
 	$("input").className = ok ? "good" : "bad";
@@ -794,6 +892,8 @@ function override()
 	else
 		delete stats[current.k];
 	record(current.k, true);
+	recordTime(current.k, lastMs);
+	runTimes.push({c: current, ms: lastMs});
 	pos++;
 	nextCard();
 }
@@ -801,7 +901,13 @@ function override()
 // Affiche le résultat de la série
 function endRun()
 {
+	stopChrono();
 	show("vEnd");
+	const slow = runTimes.slice().sort((a, b) => b.ms - a.ms).slice(0, Math.min(5, Math.ceil(runTimes.length / 4)));
+	$("slow").hidden = !slow.length || runTimes.length < 4;
+	$("retrySlow").hidden = $("slow").hidden;
+	$("slowList").innerHTML = slow.map(x => `<span><b>${esc(x.c.k)}</b>${esc(x.c.m[0])} · ${secs(x.ms)}</span>`).join("");
+	$("retrySlow").onclick = () => startRun(slow.map(x => x.c));
 	const total = queue.length, good = total - errors.length;
 	const perfect = errors.length === 0;
 	$("score").textContent = good + " / " + total;
@@ -939,6 +1045,8 @@ function renderCards()
 			list = list.filter(c => isDue(c.k));
 		if (filter === "hard")
 			list = list.filter(c => stats[c.k] && stats[c.k].frag > 0);
+		if (filter === "slow")
+			list = list.filter(c => avgTime(c.k)).sort((a, b) => avgTime(b.k) - avgTime(a.k));
 		if (filter === "sort")
 			list.sort((a, b) => ((stats[b.k] || {}).frag || 0) - ((stats[a.k] || {}).frag || 0) || ((stats[b.k] || {}).err || 0) - ((stats[a.k] || {}).err || 0));
 	}
@@ -954,7 +1062,14 @@ $("form").onsubmit = e => { e.preventDefault(); validate(false); };
 $("dunno").onclick = () => validate(true);
 $("next").onclick = () => { pos++; nextCard(); };
 $("override").onclick = override;
-$("quit").onclick = () => { show("vSetup"); renderSetup(); };
+$("quit").onclick = () => { stopChrono(); show("vSetup"); renderSetup(); };
+$("pause").onclick = () => paused ? resume() : pause();
+$("optChrono").onchange = drawChrono;
+document.addEventListener("visibilitychange", () =>
+{
+	if (document.hidden)
+		pause();
+});
 $("start").onclick = startPicked;
 $("again").onclick = () => startRun(queue);
 $("retryMiss").onclick = () => startRun(errors);
@@ -977,6 +1092,17 @@ $("detail").onclick = e =>
 $("clearSearch").onclick = () => { $("search").value = ""; renderCards(); $("search").focus(); };
 document.addEventListener("keydown", e =>
 {
+	if (e.key === "Escape" && !$("vQuiz").hidden)
+	{
+		paused ? resume() : pause();
+		return;
+	}
+	if (e.key === "Enter" && paused)
+	{
+		e.preventDefault();
+		resume();
+		return;
+	}
 	if (e.key === "Enter" && answered && !$("vQuiz").hidden && document.activeElement !== $("next") && document.activeElement !== $("override"))
 	{
 		e.preventDefault();
