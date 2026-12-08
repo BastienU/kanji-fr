@@ -1040,7 +1040,7 @@ function readingKeys(card)
 // Cherche dans tous les niveaux : kanji collés, sens en français ou lecture
 function searchCards(query)
 {
-	const chars = [...query].filter(c => /[\u4e00-\u9fff]/.test(c));
+	const chars = [...query].filter(c => /[\u2e80-\u2fdf\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(c));
 	if (chars.length)
 	{
 		const found = [...new Set(chars)].map(c => ALL.find(x => x.k === c) || c);
