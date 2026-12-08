@@ -79,6 +79,22 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .cell b{font:400 clamp(130px,42vw,210px)/1 "Klee One",serif;position:relative;z-index:1}
 .cell.good{border-color:var(--ok)}
 .cell.paused b{visibility:hidden}
+.cell b.comp{position:absolute;inset:10%;font-size:calc(min(72vw,300px) * .8);line-height:1}
+.comp .cg,.comp .ph{position:absolute;display:grid;place-items:center}
+.comp .cg{inset:0}
+.comp .ph{border:2px dashed var(--mute);border-radius:8px;opacity:.55}
+.comp.left .ph{inset:8% 6% 8% 46%}
+.comp.right .ph{inset:8% 46% 8% 6%}
+.comp.top .ph{inset:46% 8% 6% 8%}
+.comp.bottom .ph{inset:6% 8% 46% 8%}
+.comp.tare .ph{inset:38% 6% 6% 38%}
+.comp.nyou .ph{inset:6% 6% 38% 34%}
+.comp.kamae .ph{inset:28%}
+.comp.kamae-top .ph{inset:36% 28% 10% 28%}
+.comp.none .ph{display:none}
+.mini{display:inline-block;position:relative;width:54px;height:54px;border:1.5px solid var(--line);border-radius:6px;vertical-align:middle;margin-right:8px;font:400 22px/1 "Klee One",serif}
+.mini .comp{position:absolute;inset:4%;font-size:46px;line-height:1}
+.mini .ph{border-width:1.5px;border-radius:4px}
 .pz{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:2;font:600 28px/1.2 "Klee One",serif;color:var(--mute);background:var(--paper)}
 .pz small{font:14px "Zen Kaku Gothic New",sans-serif}
 .chrono{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
@@ -803,13 +819,41 @@ function exHTML(list)
 	return `<div class="ex">${list.map(([k, m]) => `<span ${ALL.some(x => x.k === k) ? `data-k="${esc(k)}"` : ""}><b>${esc(k)}</b>${esc(m)}</span>`).join("")}</div>`;
 }
 
+// Traduit la position d'un composant en classe d'affichage
+function posClass(pos)
+{
+	const p = pos || "";
+	if (p.startsWith("à gauche"))
+		return "left";
+	if (p.startsWith("à droite"))
+		return "right";
+	if (p.startsWith("en haut à gauche"))
+		return "tare";
+	if (p.startsWith("en haut"))
+		return "top";
+	if (p.startsWith("en bas à gauche"))
+		return "nyou";
+	if (p.startsWith("en bas"))
+		return "bottom";
+	if (p.startsWith("qui entoure par le haut"))
+		return "kamae-top";
+	return p.startsWith("qui entoure") ? "kamae" : "none";
+}
+
+// Génère le composant placé dans sa position, avec un cadre pointillé pour le reste du kanji
+function posInner(c)
+{
+	return `<span class="cg">${esc(c.k)}</span><span class="ph"></span>`;
+}
+
 // Génère le contenu HTML d'une fiche composant
 function compHTML(c)
 {
 	return `<h2>${esc(c.m[0])}</h2>
 	<dl>
 		<dt>Sens acceptés</dt><dd>${c.m.map(esc).join(", ")}</dd>
-		${c.base ? `<dt>Forme de</dt><dd><span class="rad">${esc(c.base)}</span>quand il est placé ${esc(c.pos)}</dd>` : `<dt>Position</dt><dd>${esc(c.pos)}</dd>`}
+		<dt>Position</dt><dd><span class="mini"><span class="comp ${posClass(c.pos)}">${posInner(c)}</span></span>${esc(c.pos)}</dd>
+		${c.base ? `<dt>Forme de</dt><dd><span class="rad">${esc(c.base)}</span>quand il est placé ${esc(c.pos)}</dd>` : ""}
 		${c.name ? `<dt>Nom japonais</dt><dd class="jp">${esc(c.name)}</dd>` : ""}
 		${c.ex.length ? `<dt>On le retrouve dans</dt><dd>${exHTML(c.ex)}</dd>` : ""}
 		${historyHTML(c.k)}
@@ -829,7 +873,16 @@ function nextCard()
 	shownAt = performance.now();
 	$("pz").hidden = true;
 	$("pause").textContent = "Pause";
-	$("kanji").textContent = current.k;
+	if (current.comp)
+	{
+		$("kanji").className = "comp " + posClass(current.pos);
+		$("kanji").innerHTML = posInner(current);
+	}
+	else
+	{
+		$("kanji").className = "";
+		$("kanji").textContent = current.k;
+	}
 	$("cell").className = "cell";
 	$("input").value = "";
 	$("input").className = "";
